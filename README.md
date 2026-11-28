@@ -1,9 +1,11 @@
 # Credit Card Fraud & Transaction Risk Analysis
 
+Learning project on a public Kaggle dataset, not work done for a bank.
+
 **Fraud frequency, financial impact and a risk-monitoring dashboard** | Python • SQL • Power BI • DAX
 
 ![Python](https://img.shields.io/badge/Python-Pandas%20%7C%20SciPy-3776AB?logo=python&logoColor=white)
-![SQL](https://img.shields.io/badge/SQL-MySQL%20%7C%20SQLite-4479A1?logo=mysql&logoColor=white)
+![SQL](https://img.shields.io/badge/SQL-MySQL%208-4479A1?logo=mysql&logoColor=white)
 ![Power BI](https://img.shields.io/badge/Power%20BI-DAX%20Dashboard-F2C811?logo=powerbi&logoColor=black)
 ![Domain](https://img.shields.io/badge/Domain-BFSI%20Fraud%20Risk-C44E52)
 
@@ -146,7 +148,7 @@ The raw `creditcard.csv` (about 144 MB) is not stored here. Download it from Kag
 
 | Area | Tools | Used for |
 |---|---|---|
-| **Python** (Google Colab) | Pandas, NumPy, Matplotlib, Seaborn, SciPy | Cleaning, EDA, KPIs, statistical checks |
+| **Python** (Google Colab) | Pandas, NumPy, Matplotlib, Seaborn; SciPy (used only in `Python/02_statistical_and_threshold_analysis.py`, not in the Colab notebook) | Cleaning, EDA, KPIs, statistical checks |
 | **SQL** (MySQL 8) | CTEs, window functions, `RANK`, `LAG`, running totals, median | 9 queries that cross-check the Python and Power BI numbers (tested on the real data) |
 | **Power BI and DAX** | KPI cards, slicers, 3-page interactive dashboard | Risk-monitoring dashboard |
 | **Documentation** | Markdown, Word and PDF report, Git and GitHub | BA documents and the project report |
@@ -179,7 +181,7 @@ The raw `creditcard.csv` (about 144 MB) is not stored here. Download it from Kag
 4. EDA: fraud distribution, amount comparison (median and log scale because amounts are skewed), fraud rate by band and period, fraud concentration, top frauds, V-feature correlation.
 5. Calculated 10 KPIs, wrote data-driven insights and recommendations, exported CSVs.
 
-**Power BI** (`PowerBI/`): DAX measures validated against Python (283,726 transactions, 473 fraud, 58,591.39 fraud value).
+**Power BI** (`PowerBI/`): DAX measures validated against Python (283,726 transactions, 473 fraud, 58,591.39 fraud value). Data cleaning and feature creation were done in Python. Power BI loads the cleaned CSV, so no Power Query transformations are used.
 
 ---
 
@@ -213,13 +215,13 @@ These are the 10 KPIs in `Data/fraud_kpi_summary.csv`. Extra statistics used in 
 | 3 | Fraud hurts more by value than by count | Fraud value rate 0.233% vs fraud rate 0.167% |
 | 4 | Typical fraud is small; a few large cases lift the average | Median 9.82 vs 22.00; average 123.87 vs 88.41 |
 | 5 | Small transactions: many cases, little money | "0 to 10": 50.3% of fraud cases, 0.8% of fraud value |
-| 6 | Large transactions: highest rate and most money | "500+": 3.2% of transactions, fraud rate 0.373% (2.2× average), 52.4% of fraud value |
+| 6 | Large transactions: highest rate and most money | "500+": 3.2% of transactions, fraud rate 0.373% (2.2× average), 52.4% of fraud value. 2.2x is versus the overall rate (0.373% vs 0.167%); 2.3x in the statistics table is versus all other transactions (0.373% vs 0.160%). |
 | 7 | Bands above 100 carry most of the loss | 88.3% of fraud value from 26.4% of fraud cases |
 | 8 | Fraud rate varies by elapsed period | 0.076% (30 to 36 hrs) to 0.520% (24 to 30 hrs). The two highest-rate periods are also the quietest (about 12,000 vs 35,000 average transactions) |
 | 9 | A few large frauds matter | Largest 2,125.87; 34 frauds above 500; top 5 = 14.1% of fraud value |
 | 10 | Statistical signals exist | V17 (−0.313), V14 (−0.293), V12 (−0.251). Anonymised, so no business meaning |
 | 11 | **Fraud keeps arriving when genuine traffic drops** | The 8 quietest elapsed hours (2-5 and 26-29, exactly 24 hours apart, picked by volume alone) hold **20.9% of fraud in 4.2% of transactions**: fraud rate **0.83% vs 0.14%** (6×). Hourly fraud *count* does not follow traffic (Spearman 0.17, p = 0.26) but the *rate* does (−0.33, p = 0.02) |
-| 12 | **Many frauds are tiny and repeat exact amounts** | 22.2% of fraud cases are exactly **1.00** (4.8% of genuine transactions); 5.3% are exactly 0.00; 36% of fraud cases are 1.00 or less but hold only 0.2% of fraud value. Fits **card testing**; cannot be confirmed without a card ID |
+| 12 | **Many frauds are tiny and repeat exact amounts** | 22.2% of fraud cases are exactly **1.00** (4.8% of genuine transactions); 5.3% are exactly 0.00; exactly 99.99 is 27 frauds (5.7% of fraud) vs 0.11% of genuine transactions, a 8.18% fraud rate at that amount; 36% of fraud cases are 1.00 or less but hold only 0.2% of fraud value. Fits **card testing**; cannot be confirmed without a card ID |
 
 > **Why findings 8 and 11 need care:** a period with fewer genuine transactions can show a higher fraud rate even if fraud cases stay similar. That is partly a denominator effect, so volume must be read next to the rate. Finding 11 tests it: fraud does not drop when traffic drops, so the rate really does rise. `Time` is elapsed time, so there is **no claim about night or day**; real timestamps are needed.
 
@@ -300,8 +302,8 @@ File: `PowerBI/Credit_Card_Fraud_Risk_Dashboard.pbix` (open in Power BI Desktop;
 
 | Page | Contents |
 |---|---|
-| **1. Overview** | 5 KPI cards (Total Transactions, Fraud Transactions, Fraud Rate %, Fraud Transaction Value, Fraud Value Rate %), Fraud vs Legitimate donut, Fraud Rate by Transaction Amount, Fraud Frequency vs Financial Impact, Fraud Rate by Elapsed Time, Transaction Amount Distribution (average, median, P90) |
-| **2. Fraud Analysis** | Fraud Rate by Elapsed Time, Fraud Frequency vs Financial Impact, Transaction Amount Distribution (average, median, P90), Top 10 Fraudulent Transactions |
+| **1. Overview** | 5 KPI cards (Total Transactions, Fraud Transactions, Fraud Rate %, Fraud Transaction Value, Fraud Value Rate %), Fraud vs Legitimate Transactions donut chart, Fraud Rate by Transaction Amount column chart |
+| **2. Fraud Analysis** | Fraud Rate by Elapsed Time line chart, Fraud Frequency vs Financial Impact column chart, Transaction Amount Distribution column chart (average, median, P90), Top 10 Fraudulent Transactions table |
 | **3. Insights & Risk Recommendations** | Key findings and 5 headline recommendations as text |
 | **Slicers** (pages 1 and 2) | `Amount_Band` and `Time_Period` |
 
