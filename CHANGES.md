@@ -1,36 +1,53 @@
 # Changes Log — Business Analyst Upgrade (`Card-Fraud-Risk-Analysis`)
 
-## 1. What Was Changed
-
-### Phase 0 Accuracy Fixes
-- **`README.md`:** Added `"Learning project on a public Kaggle dataset, not work done for a bank."`, updated SQL badge to `MySQL 8` (Q8 uses `FLOOR`), clarified SciPy is used only in `Python/02_statistical_and_threshold_analysis.py`, and aligned Section 7 Power BI page table to `Report/Layout` inside `PowerBI/Credit_Card_Fraud_Risk_Dashboard.pbix`.
-- **`SQL/fraud_risk_analysis.sql`:** Updated file header dialect note to `(MySQL 8)`.
-- **`PowerBI/README.md`:** Placed `3. Insights & Risk Recommendations` row inside the markdown table, aligned Page 1–2 contents with `.pbix` `Report/Layout`, and documented planned Pages 4–6.
-
-### Business Analyst Upgrade (Sections 4, 5, 7A)
-- **`README.md`:** Restructured with Table of Contents, 5-line Executive Summary, Mermaid Business Problem Tree, Top 6 findings in `Insight / So what / Action / Confidence` format (including standalone card-testing finding), non-overlapping Impact & Timeline table, honest limitations, and links to all BA docs. Moved chi-square, Cramér's V, Wilson CIs, Mann-Whitney U, and Spearman statistics to [`Documentation/statistical_appendix.md`](Documentation/statistical_appendix.md).
-- **`Python/03_build_impact_and_excel_data.py`:** Generated reproducible CSVs (`Data/threshold_decision_scenarios.csv`, `Data/recommendations_impact_summary.csv`, `Data/wbr_metrics_baseline.csv`) using disjoint amount bands (`>500`, `100–500`, `0–10`) and two-proportion pilot-duration calculations (minimum 7-day cycle).
-- **`Excel/Fraud_Risk_Workbook.xlsx` (built by `Python/04_build_fraud_excel.py`):** Added formula-driven workbook using aggregated tables in `Data/`, featuring `README_Guide`, `Executive_Dashboard` (5 KPI cards + 4 charts), `Analysis` (`SUMIFS` / `INDEX-MATCH` tables), `Impact_Calculator` (Low/Base/High dropdown, **Review-Cost vs Fraud-Loss Threshold Calculator**, and Pilot Duration Calculator), `Insights`, `Checks` (14 formula tests), and `Data_Notes`.
-- **`Python/verify_numbers.py`:** Added automated verification script recomputing 32 headline numbers directly from `Data/fraud_cleaned.csv` (`32/32 PASS`).
-- **`Documentation/BA_Documents/`:** Added `00_executive_narrative.md`, `08_recommendation_impact_plan.md`, `09_metrics_and_wbr_view.md`, `10_assumptions_and_decision_log.md`, and `interview_kit.md`; updated `01`–`06` for consistency.
-- **`PowerBI/`:** Added `DATA_MODEL_AND_DAX.md`, `PAGE_SPEC.md`, and `BUILD_CHECKLIST.md` (covering Threshold Decision, Recommendations & Impact, and WBR View).
+## 1. GitHub About & Topics (Paste in Repo Settings)
+- **About:** `Pilot-ready credit card fraud risk analysis in Python, MySQL 8, Excel, and Power BI—separating case frequency from financial loss with a Review-Cost Threshold Calculator and WBR scorecard.`
+- **Topics:** `business-analytics`, `fraud-detection`, `sql-pipeline`, `excel-modeling`, `power-bi`
 
 ---
 
-## 2. Number Mismatches / Verification Notes
-- All 32 headline KPIs and SQL Q1–Q9 results reconcile across `Data/fraud_cleaned.csv`, `Data/sql_results/`, `Data/stat_results/`, and `README.md`.
-- Note on `<= 1.00` fraud share: exact value is `171 / 473 = 36.15%` (`36.2%`, holding `131.56` = `0.22%` of fraud value), previously rounded to `36%` and `0.2%` in earlier README prose. Updated to `36.2%` for consistency with `stat_summary.txt`.
-- Impact estimation scope note: `05_business_impact_scenario.md` previously only quantified `500+` (`6,137 / 12,273 / 18,410`). Now `R1` (`500+`), `R2` (`100–500`), and `R3` (`0–10`) are sized on disjoint tiers so totals add cleanly without double-counting.
+## 2. Corrections & Verification Table
+
+| Item | File | Old Text / Value | New Text / Value | Why |
+|---|---|---|---|---|
+| **Daily volume assumption label** | `README.md`, `08`, `10`, `Excel/Fraud_Risk_Workbook.xlsx` | `assumption, replace with bank's real figure` | `assumption: dataset volume divided by its 2-day span; replace with the real daily volume` | Clarifies `141,863` = `283,726 / 2` days (`MAX(Time) = 172,792`s) |
+| **Combined total scope** | `README.md`, `00`, `05`, `08`, `Excel` | Combined `R1+R2+R3` | Added explicit note: `50 to 100` and `10 to 50` bands excluded; disjoint bands | Prevents double-counting across overlapping thresholds |
+| **Public wording & title** | `README.md`, `00`, `06`, `09`, `interview_kit.md`, Notebook, Excel | Contained company-specific framing & LP labels | Renamed to `"Fraud Radar: Pilot-Ready Risk Monitoring and Review-Cost Optimisation"` + `"Decision this supports: ..."` and removed company-specific labels | Public portfolio alignment |
+| **Q6 threshold match** | `Data/sql_results/Q6_threshold_workload.csv`, `Excel` | `9,109` (`>500`), `56,399` (`>100`) | Checked, no change (`9,109` / `56,399` match `fraud_cleaned.csv`) | Verified in `verify_numbers.py` |
+| **Elapsed `Time` wording** | `README.md`, `SQL/04`, `SQL/08`, `dive_deep_log.md` | Elapsed hours/periods only | Checked, no change (zero clock-time / "night" claims) | Verified via scan |
+| **R1 `% of baseline` checks** | `08_recommendation_impact_plan.md` | `6,136.53 / 58,591.39 = 10.5%` | Checked, no change (`10.47%` -> `10.5%`, `20.9%`, `31.4%`) | Exact match |
 
 ---
 
-## 3. What Could Not Be Fixed Autonomously
-- **Power BI `.pbix` and Screenshots:** Power BI Desktop cannot run headlessly here, so `Credit_Card_Fraud_Risk_Dashboard.pbix`, `Images/dashboard_page1.png`, and `Images/dashboard_page2.png` were not modified.
-- **Word/PDF Report (`Documentation/Credit_Card_Fraud_Project_Report.*`):** Left untouched from the original version; new Amazon-style BA docs sit in `Documentation/BA_Documents/`.
+## 3. What Was Added / Changed
+- **SQL ETL & Monitoring Pipeline (`SQL/`):** Added [`SQL/README.md`](SQL/README.md) with Mermaid ETL flow + `01_setup.sql` through `10_data_health.sql` + `99_run_all.sql` (MySQL 8 syntax), plus [`Python/05_run_sql_pipeline_sqlite.py`](Python/05_run_sql_pipeline_sqlite.py) running equivalent checks locally in SQLite and writing `Data/load_reconciliation.csv` (`5/5 PASS`), `pipeline_wbr_metrics.csv`, `pipeline_exceptions.csv`, and `pipeline_data_health.csv` (`4/4 PASS`).
+- **Excel (`Excel/Fraud_Risk_Workbook.xlsx`):** Added `WBR_View`, `Exceptions`, and `Pilot_Scorecard` sheets alongside `README_Guide`, `Executive_Dashboard`, `Analysis`, `Impact_Calculator` (Review-Cost vs Fraud-Loss Threshold Calculator + Pilot Duration Calculator), `Insights`, `Checks` (14 `PASS` tests), and `Data_Notes`.
+- **BA Docs (`Documentation/BA_Documents/`):** Added `dive_deep_log.md`, `pilot_data_plan.md`, and `11_metric_catalogue_and_roadmap.md`; updated `interview_kit.md` with 2-minute script, 3 STAR stories, 5 SQL Q&As, honest limitation, real-world analogy, and Tableau/QuickSight transferability note.
+- **Independent Verification (`Python/verify_numbers.py`):** Updated so all `33` checks recompute directly from `Data/fraud_cleaned.csv`, `Q6_threshold_workload.csv`, and `recommendations_impact_summary.csv`, naming the source file on every `PASS`/`FAIL` line.
 
 ---
 
-## 4. What Saniya Must Do Manually
-1. **Re-export Power BI Screenshots:** Open `PowerBI/Credit_Card_Fraud_Risk_Dashboard.pbix` in Power BI Desktop, **clear both slicers (`Amount_Band` and `Time_Period`)**, and re-export `Images/dashboard_page1.png` and `Images/dashboard_page2.png` (current `dashboard_page1.png` shows charts that the `.pbix` holds on Page 2).
-2. **Polish & Extend Power BI Desktop:** Follow [`PowerBI/BUILD_CHECKLIST.md`](PowerBI/BUILD_CHECKLIST.md) to rename `"Fraud Transaction"` -> `"Fraud Transaction Value"`, set `Total Transactions` display units to `None` (`283,726`), rename Page `"IR"` -> `"Insights & Risk Recommendations"`, and build Pages 4–6 (`Threshold Decision`, `Recommendations & Impact`, `WBR View`).
-3. **Replace Placeholder Assumptions in Excel (`Excel/Fraud_Risk_Workbook.xlsx` -> `Impact_Calculator`):** Replace the blue assumption cells (`Assumed_Daily_Tx_Vol = 141,863`, `Assumed_Review_Cost = 5.00`, `Assumed_Recovery_Share = 40%`) with real bank figures before presenting in a business case.
+## 4. Five Hand-Checkable Numbers
+
+| Number | Source File | One-Line Reproduction | Value |
+|---|---|---|---:|
+| Total cleaned transactions | `Data/fraud_cleaned.csv` | `python -c "import pandas as pd; print(len(pd.read_csv('Data/fraud_cleaned.csv')))"` | `283,726` |
+| Total fraud cases | `Data/fraud_cleaned.csv` | `python -c "import pandas as pd; print(pd.read_csv('Data/fraud_cleaned.csv')['Class'].sum())"` | `473` |
+| `500+` fraud value | `Data/fraud_cleaned.csv` | `python -c "import pandas as pd; d=pd.read_csv('Data/fraud_cleaned.csv'); print(round(d.loc[(d.Class==1)&(d.Amount>500),'Amount'].sum(),2))"` | `30,682.65` |
+| Exact `1.00` fraud count | `Data/fraud_cleaned.csv` | `python -c "import pandas as pd; d=pd.read_csv('Data/fraud_cleaned.csv'); print(((d.Class==1)&(d.Amount.round(2)==1.0)).sum())"` | `105` |
+| `>500` flagged transactions | `Data/sql_results/Q6_threshold_workload.csv` | `SELECT COUNT(*) FROM v_tx WHERE amount > 500;` | `9,109` |
+
+---
+
+## 5. Number Mismatches & What Could Not Be Fixed
+- **Power BI `.pbix` and Screenshots:** Power BI Desktop cannot run headlessly; `Images/dashboard_page1.png` still shows charts that `.pbix` holds on Page 2.
+- **Word/PDF Report (`Documentation/Credit_Card_Fraud_Project_Report.*`):** Left untouched; needs manual re-export if updated to the new title `"Fraud Radar: ..."`.
+- **MySQL 8 local execution:** MySQL server is not running locally; equivalent pipeline checks ran in SQLite via `Python/05_run_sql_pipeline_sqlite.py`.
+
+---
+
+## 6. What Saniya Must Do Manually
+1. **Re-export Power BI Screenshots:** Open `PowerBI/Credit_Card_Fraud_Risk_Dashboard.pbix`, **clear both slicers (`Amount_Band` and `Time_Period`)**, and re-export `Images/dashboard_page1.png` and `Images/dashboard_page2.png`.
+2. **Polish & Extend Power BI Desktop:** Follow [`PowerBI/BUILD_CHECKLIST.md`](PowerBI/BUILD_CHECKLIST.md) (rename `"Fraud Transaction"` -> `"Fraud Transaction Value"`, set `Total Transactions` display units to `None`, rename `"IR"` -> `"Insights & Risk Recommendations"`, build `Threshold Decision`, `Recommendations & Impact`, and `WBR View`).
+3. **Replace Placeholder Assumptions in Excel (`Impact_Calculator`):** Replace `Assumed_Daily_Tx_Vol` (`141,863`), `Assumed_Review_Cost` (`5.00`), and `Assumed_Recovery_Share` (`40%`) with real bank figures.
+4. **(Optional) Re-export PDF/DOCX Report** with the new project title `"Fraud Radar: Pilot-Ready Risk Monitoring and Review-Cost Optimisation"`.

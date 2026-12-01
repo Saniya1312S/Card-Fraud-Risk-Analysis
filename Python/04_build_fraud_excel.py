@@ -129,6 +129,9 @@ def main():
     ws_anal = wb.create_sheet("Analysis")
     ws_imp = wb.create_sheet("Impact_Calculator")
     ws_ins = wb.create_sheet("Insights")
+    ws_wbr = wb.create_sheet("WBR_View")
+    ws_exc = wb.create_sheet("Exceptions")
+    ws_pil = wb.create_sheet("Pilot_Scorecard")
     ws_chk = wb.create_sheet("Checks")
     ws_notes = wb.create_sheet("Data_Notes")
 
@@ -347,7 +350,7 @@ def main():
     ws_imp.cell(4, 1, "1. Editable Assumptions & Scenario Selector").font = F_SEC
     assumptions = [
         ("Selected Impact Scenario", "Base", "@", "Select Low / Base / High from dropdown", "Scenario_Choice"),
-        ("Daily Transaction Volume (tx/day)", 141863, "#,##0", "Assumption, replace with bank's real figure (dataset = 283,726 / 2 days)", "Assumed_Daily_Tx_Vol"),
+        ("Daily Transaction Volume (tx/day)", 141863, "#,##0", "Assumption: dataset volume (283,726) divided by its 2-day span; replace with real daily volume", "Assumed_Daily_Tx_Vol"),
         ("Cost per Manual Review (currency/review)", 5.00, "#,##0.00", "Assumption, replace with bank's real analyst cost per alert", "Assumed_Review_Cost"),
         ("Recoverable Fraud Share on Catch (%)", 0.40, "0%", "Assumption, replace with bank's real catch/recovery rate", "Assumed_Recovery_Share"),
     ]
@@ -449,9 +452,9 @@ def main():
             if c_i in (1, 6, 7, 8, 9):
                 ws_imp.cell(r, c_i).font = F_BOLD if c_i in (1, 8, 9) else F_BODY
 
-    # Total row for R1-R3 (non-overlapping amount bands)
+    # Total row for R1-R3 (non-overlapping amount bands; 50 to 100 band excluded)
     ws_imp.cell(24, 1, "R1-R3")
-    ws_imp.cell(24, 2, "Combined Non-Overlapping Amount-Band Total (R1 + R2 + R3)")
+    ws_imp.cell(24, 2, "Combined Non-Overlapping Tiers (R1 >500 + R2 100-500 + R3 0-10; 50-100 excluded)")
     ws_imp.cell(24, 7, "=SUM(G20:G22)").number_format = "#,##0.00"
     ws_imp.cell(24, 8, "=SUM(H20:H22)").number_format = "#,##0.00"
     ws_imp.cell(24, 9, "=MAX(I20:I22)").number_format = "#,##0"
@@ -464,8 +467,8 @@ def main():
     ws_imp.freeze_panes = "A4"
 
     # ---------------- 2. Executive_Dashboard ----------------
-    style_banner(ws_dash, 10, "500+ Holds 52.4% of Fraud Value in 3.2% of Transactions; Small Amounts Drive Half of Cases",
-                 "Executive Dashboard (283,726 cleaned transactions; 473 fraud cases; ~2 elapsed days). All KPIs are live formulas.")
+    style_banner(ws_dash, 10, "Fraud Radar: Pilot-Ready Risk Monitoring and Review-Cost Optimisation",
+                 "Decision this supports: Where a fraud team should set its review line, and how to prove it works in a pilot. (283,726 cleaned tx; 473 fraud).")
 
     kpis = [
         ("TOTAL TRANSACTIONS", "=Analysis!B11", "#,##0"),
@@ -572,6 +575,73 @@ def main():
                 if r_i % 2 == 1:
                     cell.fill = FILL_ZEBRA
     ws_ins.freeze_panes = "A5"
+
+    # ---------------- 5b. WBR_View ----------------
+    style_banner(ws_wbr, 7, "WBR_View — Weekly Business Review (Input vs Output Metrics)",
+                 "Separates controllable operational inputs from lagging fraud outputs. Red / Amber / Green thresholds anchored to baseline.")
+    for c_i, h in enumerate(["Type", "Metric Name", "Baseline (Formula)", "Green", "Amber", "Red", "Owner"], 1):
+        c = ws_wbr.cell(4, c_i, h); c.font = F_HDR; c.fill = FILL_HDR
+    wbr_rows = [
+        ("Output", "Fraud Rate %", "=Analysis!F11", "<= 0.17%", "0.18% - 0.25%", "> 0.25%", "Head of Risk", "0.000%"),
+        ("Output", "Fraud Value Rate %", "=Analysis!G11/Analysis!I11", "<= 0.23%", "0.24% - 0.35%", "> 0.35%", "Head of Risk", "0.000%"),
+        ("Output", "500+ Band Fraud Value Share %", "=Analysis!H10", "<= 45.0%", "45.1% - 55.0%", "> 55.0%", "Fraud Operations Manager", "0.0%"),
+        ("Input", "Reviews per Fraud Found (500+ Blanket)", "=Analysis!F31", "<= 150", "151 - 240", "> 240", "Fraud Operations Manager", "#,##0.0"),
+        ("Input", "500+ Queue SLA Compliance % (To-Be)", "=0", ">= 95.0%", "85.0% - 94.9%", "< 85.0%", "Fraud Operations Manager", "0.0%"),
+        ("Input", "Step-Up Completion Rate >100 (To-Be)", "=0", ">= 90.0%", "80.0% - 89.9%", "< 80.0%", "Card Product Manager", "0.0%"),
+        ("Input", "Metadata Completeness % (To-Be)", "=0", ">= 99.0%", "95.0% - 98.9%", "< 95.0%", "Data / IT Team", "0.0%"),
+    ]
+    for idx, (mt, mn, form, g, a, rd, own, nfmt) in enumerate(wbr_rows):
+        r = 5 + idx
+        ws_wbr.cell(r, 1, mt).font = F_BOLD; ws_wbr.cell(r, 2, mn).font = F_BODY
+        c_v = ws_wbr.cell(r, 3, form); c_v.font = F_BOLD; c_v.number_format = nfmt
+        ws_wbr.cell(r, 4, g); ws_wbr.cell(r, 5, a); ws_wbr.cell(r, 6, rd); ws_wbr.cell(r, 7, own)
+        for c_i in range(1, 8): ws_wbr.cell(r, c_i).border = BORDER_BOX
+    ws_wbr.freeze_panes = "A5"
+
+    # ---------------- 5c. Exceptions ----------------
+    style_banner(ws_exc, 6, "Exceptions — Same-Day Operational Alerts",
+                 "Flags amount bands or elapsed windows exceeding baseline fraud rate (0.167%) or high-loss thresholds.")
+    for c_i, h in enumerate(["Segment", "Transactions", "Fraud Cases", "Fraud Rate %", "Fraud Value", "Owner & Same-Day Action"], 1):
+        c = ws_exc.cell(4, c_i, h); c.font = F_HDR; c.fill = FILL_HDR
+    exc_rows = [
+        ("500+ Band", "=Analysis!B10", "=Analysis!D10", "=Analysis!F10", "=Analysis!G10", "Fraud Ops Mgr: Route to risk-ranked priority queue"),
+        ("100 to 500 Band", "=Analysis!B9", "=Analysis!D9", "=Analysis!F9", "=Analysis!G9", "Card Product Mgr: Trigger step-up authentication"),
+        ("0 to 10 Band (Card-Testing)", "=Analysis!B6", "=Analysis!D6", "=Analysis!F6", "=Analysis!G6", "Fraud Ops Mgr: Enforce automated velocity rules (no manual queue)"),
+        ("Quietest 8 Elapsed Hours", "=Analysis!B39", "=Analysis!C39", "=Analysis!F39", "=Analysis!E39", "Risk Analytics: Capture real clock timestamps, then tighten off-peak step-up"),
+    ]
+    for idx, (seg, f_tx, f_fr, f_rt, f_val, act) in enumerate(exc_rows):
+        r = 5 + idx
+        ws_exc.cell(r, 1, seg).font = F_BOLD
+        ws_exc.cell(r, 2, f_tx).number_format = "#,##0"
+        ws_exc.cell(r, 3, f_fr).number_format = "#,##0"
+        ws_exc.cell(r, 4, f_rt).number_format = "0.000%"
+        ws_exc.cell(r, 5, f_val).number_format = "#,##0.00"
+        ws_exc.cell(r, 6, act)
+        for c_i in range(1, 7): ws_exc.cell(r, c_i).border = BORDER_BOX
+    ws_exc.freeze_panes = "A5"
+
+    # ---------------- 5d. Pilot_Scorecard ----------------
+    style_banner(ws_pil, 8, "Pilot_Scorecard — 50/50 Holdout Pilot Tracking (500+ Queue)",
+                 "Pilot columns are intentionally blank ('to be filled during the pilot'). Decision updates automatically once pilot results are entered.")
+    for c_i, h in enumerate(["Metric", "Baseline (Data)", "Target (Base 40%)", "Pilot Control (to be filled)", "Pilot Treatment (to be filled)", "Stop Rule", "RAG Status", "Decision"], 1):
+        c = ws_pil.cell(4, c_i, h); c.font = F_HDR; c.fill = FILL_HDR; c.alignment = Alignment(wrap_text=True, horizontal="center")
+    pil_rows = [
+        ("500+ Fraud Rate %", "=Analysis!F10", "=Analysis!F10*0.60", None, None, "Abort if false-decline complaints > 0.5%", '=IF(ISBLANK(E5),"PENDING",IF(E5<=C5,"GREEN",IF(E5<=B5,"AMBER","RED")))', '=IF(ISBLANK(E5),"PENDING PILOT",IF(E5<=C5,"SCALE",IF(E5<=B5,"ITERATE","STOP")))', "0.000%"),
+        ("500+ Reviews per Fraud Found", "=Analysis!F31", 150, None, None, "Abort if queue backlog > 24 hours", '=IF(ISBLANK(E6),"PENDING",IF(E6<=C6,"GREEN",IF(E6<=B6,"AMBER","RED")))', '=IF(ISBLANK(E6),"PENDING PILOT",IF(E6<=C6,"SCALE",IF(E6<=B6,"ITERATE","STOP")))', "#,##0.0"),
+        ("500+ Fraud Value (2-day eq.)", "=Analysis!G10", "=Analysis!G10*0.60", None, None, "Holdout vs Treatment 50/50 split", '=IF(ISBLANK(E7),"PENDING",IF(E7<=C7,"GREEN",IF(E7<=B7,"AMBER","RED")))', '=IF(ISBLANK(E7),"PENDING PILOT",IF(E7<=C7,"SCALE",IF(E7<=B7,"ITERATE","STOP")))', "#,##0.00"),
+    ]
+    for idx, (m, b_f, t_f, pc, pt, sr, rag_f, dec_f, nfmt) in enumerate(pil_rows):
+        r = 5 + idx
+        ws_pil.cell(r, 1, m).font = F_BOLD
+        cb = ws_pil.cell(r, 2, b_f); cb.number_format = nfmt
+        ct = ws_pil.cell(r, 3, t_f); ct.number_format = nfmt
+        c_pc = ws_pil.cell(r, 4, pc); c_pc.fill = FILL_INPUT; c_pc.number_format = nfmt
+        c_pt = ws_pil.cell(r, 5, pt); c_pt.fill = FILL_INPUT; c_pt.number_format = nfmt
+        ws_pil.cell(r, 6, sr)
+        ws_pil.cell(r, 7, rag_f).alignment = Alignment(horizontal="center")
+        ws_pil.cell(r, 8, dec_f).alignment = Alignment(horizontal="center")
+        for c_i in range(1, 9): ws_pil.cell(r, c_i).border = BORDER_BOX
+    ws_pil.freeze_panes = "A5"
 
     # ---------------- 6. Checks ----------------
     style_banner(ws_chk, 5, "Checks — Automated Formula Reconciliation",

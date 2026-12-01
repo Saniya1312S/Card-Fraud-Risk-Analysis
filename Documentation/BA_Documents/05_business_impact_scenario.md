@@ -20,7 +20,7 @@ Computed by [`Python/03_build_impact_and_excel_data.py`](../../Python/03_build_i
 | **R1: `500+` risk-ranked queue** | `30,682.65` | `6,136.53` (`10.5%`) | `12,273.06` (`20.9%`) | `18,409.59` (`31.4%`) |
 | **R2: `100 to 500` step-up auth** | `21,052.28` | `4,210.46` (`7.2%`) | `8,420.91` (`14.4%`) | `12,631.37` (`21.6%`) |
 | **R3: `0 to 10` velocity rules** | `449.31` | `89.86` (`0.2%`) | `179.72` (`0.3%`) | `269.59` (`0.5%`) |
-| **Combined R1 + R2 + R3 (estimate)** | `52,184.24` | `10,436.85` (`17.8%`) | `20,873.69` (`35.6%`) | `31,310.55` (`53.4%`) |
+| **Combined R1 + R2 + R3 (estimate; disjoint tiers, `50–100` & `10–50` excluded)** | `52,184.24` | `10,436.85` (`17.8%`) | `20,873.69` (`35.6%`) | `31,310.55` (`53.4%`) |
 
 *(Note: R4 quietest-8-hours check overlaps across amount bands and is reported separately in `08_recommendation_impact_plan.md`: estimated `1,448.36 / 2,896.71 / 4,345.07` under `25% / 50% / 75%` gap closure.)*
 

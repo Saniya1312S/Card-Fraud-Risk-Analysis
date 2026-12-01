@@ -1,6 +1,6 @@
 # 06. Interview Preparation and Resume Points
 
-> Extended Amazon-style interview kit (STAR story, LPs, what went wrong): [`interview_kit.md`](interview_kit.md). Statistical details: [`../statistical_appendix.md`](../statistical_appendix.md).
+> Extended interview kit (2-min script, 3 STAR stories, 5 SQL questions, what went wrong): [`interview_kit.md`](interview_kit.md). Statistical details: [`../statistical_appendix.md`](../statistical_appendix.md).
 
 ## 30-second version
 > "Fraud is very rare, about 1 in 600 card transactions, so normal reports hide it. I analysed 283,726 transactions in Python, SQL, Excel, and Power BI. Small transactions make up half of the fraud cases but under 1% of fraud money, while transactions above 500 hold over half of the fraud value. I estimated that tiered controls—a risk-ranked queue above 500, step-up checks in 100 to 500, and automated velocity rules below 10—could protect roughly 10,400 to 31,300 over a two-day window under 20%–60% catch assumptions, and designed a 10-day holdout pilot to validate it."
@@ -66,4 +66,4 @@ Add real timestamps, merchant, location, channel and a unique transaction ID, th
 - Estimated that a tiered control policy (risk-ranked 500+ queue, 100–500 step-up auth, and 0–10 velocity rules) could protect an estimated 20,874 (35.6% of baseline fraud value) over a two-day window at a 40% catch assumption, with a 10-day 50/50 holdout pilot design.
 - Built an interactive Excel Review-Cost vs Fraud-Loss Threshold Calculator and automated 14-test reconciliation suite, plus 9 SQL queries and a 3-page Power BI dashboard validated against Python.
 - Showed that fraud keeps arriving when genuine traffic drops (0.826% fraud rate in the 8 quietest hours vs 0.138%) and that 22.2% of fraud cases are exactly 1.00 (card-testing pattern), supporting velocity-rule and timestamp-capture recommendations.
-- Authored Amazon-style BA deliverables (1-page executive narrative, WBR input/output scorecard, recommendation impact cards, risk register, and assumption log).
+- Authored stakeholder-ready BA deliverables (1-page executive narrative, WBR input/output scorecard, recommendation impact cards, risk register, and assumption log).

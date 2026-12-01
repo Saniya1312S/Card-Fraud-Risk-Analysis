@@ -2,7 +2,7 @@
 
 > **Truth notice:** All projected impact numbers below are **estimates based on stated assumptions** computed by [`Python/03_build_impact_and_excel_data.py`](../../Python/03_build_impact_and_excel_data.py) and stored in `Data/recommendations_impact_summary.csv`. This is a learning project on a public Kaggle dataset; no real bank acted on these recommendations.
 >
-> **Non-overlapping scope rule:** Recommendations R1 (`> 500`), R2 (`100 to 500`), and R3 (`0 to 10`) are evaluated on **disjoint amount bands** so projected fraud value protected can be summed without double-counting. R4 (quietest 8 hours) overlaps across amount bands and is reported separately.
+> **Non-overlapping scope rule:** Recommendations R1 (`> 500`), R2 (`100 to 500`), and R3 (`0 to 10`) are evaluated on **disjoint amount bands** so projected fraud value protected can be summed without double-counting (`10 to 50` and `50 to 100` bands are excluded). R4 (quietest 8 hours) overlaps across amount bands and is reported separately.
 
 ---
 
@@ -29,7 +29,7 @@
 | **Lever** | Prioritise high-value alerts by risk score and route lower-risk `500+` transactions to automated step-up instead of blanket manual review. |
 | **Projected impact (Low / Base / High)** | **Low (20% catch):** `6,136.53` fraud value protected (`10.5%` of total fraud value; `6.8` cases), **estimate**.<br>**Base (40% catch):** `12,273.06` (`20.9%`; `13.6` cases), **estimate**.<br>**High (60% catch):** `18,409.59` (`31.4%`; `20.4` cases), **estimate**. Plus up to `~8,000+` manual reviews avoided vs blanket review of all `9,109` transactions (depending on scoring cutoff). |
 | **How the estimate is calculated** | `500+ baseline fraud value (30,682.65) x assumed share stopped (20% / 40% / 60%)`. Pilot duration via two-proportion sample size (`80%` power, `95%` confidence, 50/50 split) divided by daily `500+` volume (`4,554.5 tx/day`), floored at `7` days. |
-| **Assumptions** | - `500+` transactions = `9,109` (`3.21%` of traffic), `34` frauds, `30,682.65` value *(from the data)*.<br>- Daily transaction volume = `141,863 tx/day` *(from the 2-day data; assumption, replace with the bank's real figure in `Excel/Fraud_Risk_Workbook.xlsx`)*.<br>- Stop rates `20% / 40% / 60%` *(assumption, to be validated by pilot)*. |
+| **Assumptions** | - `500+` transactions = `9,109` (`3.21%` of traffic), `34` frauds, `30,682.65` value *(from the data)*.<br>- Daily transaction volume = `141,863 tx/day` *(assumption: dataset volume divided by its 2-day span; replace with the real daily volume in `Excel/Fraud_Risk_Workbook.xlsx`)*.<br>- Stop rates `20% / 40% / 60%` *(assumption, to be validated by pilot)*. |
 | **Time to first signal** | `4–21` days (`5` days at Base `40%` stop rate) — directional fraud-rate and alert-queue SLA signal at half sample. |
 | **Time to confirm** | `7–42` days (`10` days at Base `40%` stop rate; minimum `7` days to cover a full weekday/weekend cycle). |
 | **Input metric (leading)** | Share of `500+` high-risk alerts reviewed within SLA (`>= 95%` target); manual reviews per fraud found (`<= 150` target vs `267.9` blanket baseline). |

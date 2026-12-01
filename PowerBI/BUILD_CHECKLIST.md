@@ -1,6 +1,6 @@
 # Power BI Desktop Build & Polish Checklist
 
-Because Power BI `.pbix` visuals cannot be edited headlessly without Power BI Desktop, follow this checklist manually in Desktop after pulling `amazon-ba-upgrade`.
+Because Power BI `.pbix` visuals cannot be edited headlessly without Power BI Desktop, follow this checklist manually in Desktop after pulling the upgrade branch.
 
 ## Part A: Polish Existing Pages (1–3)
 - [ ] Open `PowerBI/Credit_Card_Fraud_Risk_Dashboard.pbix` in Power BI Desktop.

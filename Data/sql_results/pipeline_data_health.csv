@@ -1,0 +1,5 @@
+check_name,actual_value,status
+clean_row_count_283726,283726,PASS
+fraud_case_count_473,473,PASS
+zero_negative_amounts,0,PASS
+band_coverage_complete,0,PASS

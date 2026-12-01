@@ -23,7 +23,7 @@ Every analytical choice and business assumption in this repository is logged her
 
 | ID | Assumption | Default Used in Workbook / Docs | Why Needed | How to Validate |
 |---|---|---|---|---|
-| **A1** | Daily transaction volume | `141,863 tx/day` *(from 283,726 / 2 days)* | Scales 2-day window to daily review workload and pilot duration (`Excel/Fraud_Risk_Workbook.xlsx`). | Replace blue cell `Assumed_Daily_Tx_Vol` with bank's daily volume. |
+| **A1** | Daily transaction volume | `141,863 tx/day` *(assumption: dataset volume divided by its 2-day span; replace with the real daily volume)* | Scales 2-day window to daily review workload and pilot duration (`Excel/Fraud_Risk_Workbook.xlsx`). | Replace blue cell `Assumed_Daily_Tx_Vol` with bank's daily volume. |
 | **A2** | Cost per manual analyst review | `5.00` currency units/review | Needed for the Review-Cost vs Fraud-Loss Threshold Calculator. | Replace `Assumed_Review_Cost` with real fully loaded ops cost per alert. |
 | **A3** | Recoverable share of flagged fraud value | `40%` (`0.40`) in Threshold Calculator; `20% / 40% / 60%` stop shares in R1–R3 | No chargeback or recovery table exists in Kaggle data. | Calibrate from historical alert-disposition and recovery data or 50/50 pilot. |
 | **A4** | Minimum pilot cycle | `7` days minimum (even if statistical sample finishes earlier) | A 2-day or 3-day test risks weekday/weekend bias. | Enforce >= 1 full calendar week in pilot design. |

@@ -21,7 +21,7 @@
 
 ## 2. Weekly Business Review (WBR) Layout
 
-In an Amazon-style WBR, leaders review **input metrics first** (did the team execute the controls?) and **output metrics second** (did fraud rate and fraud value rate improve?).
+In a Weekly Business Review (WBR), leaders review **input metrics first** (did the team execute the controls?) and **output metrics second** (did fraud rate and fraud value rate improve?).
 
 | Metric Type | Metric Name | Dataset Baseline | WoW Target Direction | Green | Amber | Red |
 |---|---|---:|---|---|---|---|
