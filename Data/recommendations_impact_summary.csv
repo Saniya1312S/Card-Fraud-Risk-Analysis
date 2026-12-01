@@ -1,0 +1,13 @@
+rec_id,recommendation,scope,scenario,assumption_pct,baseline_fraud_value_2day,projected_fraud_value_protected_2day_est,pct_of_total_fraud_value_est,projected_fraud_cases_stopped_2day_est,days_to_first_signal_est,days_to_confirm_est
+R1,Risk-ranked queue for 500+ transactions,"Amount > 500 (9,109 tx; 34 fraud; 30,682.65 value)",Low,20,30682.65,6136.53,10.5,6.8,21,42
+R1,Risk-ranked queue for 500+ transactions,"Amount > 500 (9,109 tx; 34 fraud; 30,682.65 value)",Base,40,30682.65,12273.06,20.9,13.6,5,10
+R1,Risk-ranked queue for 500+ transactions,"Amount > 500 (9,109 tx; 34 fraud; 30,682.65 value)",High,60,30682.65,18409.59,31.4,20.4,4,7
+R2,Step-up authentication for 100 to 500 band (incremental to R1),"100 < Amount <= 500 (47,290 tx; 91 fraud; 21,052.28 value)",Low,20,21052.28,4210.46,7.2,18.2,8,16
+R2,Step-up authentication for 100 to 500 band (incremental to R1),"100 < Amount <= 500 (47,290 tx; 91 fraud; 21,052.28 value)",Base,40,21052.28,8420.91,14.4,36.4,4,7
+R2,Step-up authentication for 100 to 500 band (incremental to R1),"100 < Amount <= 500 (47,290 tx; 91 fraud; 21,052.28 value)",High,60,21052.28,12631.37,21.6,54.6,4,7
+R3,Automated velocity rules for 0 to 10 band (card-testing pattern),"Amount <= 10 (99,821 tx; 238 fraud; 449.31 value)",Low,20,449.31,89.86,0.2,47.6,4,7
+R3,Automated velocity rules for 0 to 10 band (card-testing pattern),"Amount <= 10 (99,821 tx; 238 fraud; 449.31 value)",Base,40,449.31,179.72,0.3,95.2,4,7
+R3,Automated velocity rules for 0 to 10 band (card-testing pattern),"Amount <= 10 (99,821 tx; 238 fraud; 449.31 value)",High,60,449.31,269.59,0.5,142.8,4,7
+R4,Tighter step-up checks in low-traffic windows (after timestamp capture),"Quietest 8 elapsed hours (11,987 tx; 99 fraud; 0.826% vs 0.138%)",Low,25,6951.94,1448.36,2.5,20.6,7,13
+R4,Tighter step-up checks in low-traffic windows (after timestamp capture),"Quietest 8 elapsed hours (11,987 tx; 99 fraud; 0.826% vs 0.138%)",Base,50,6951.94,2896.71,4.9,41.3,4,7
+R4,Tighter step-up checks in low-traffic windows (after timestamp capture),"Quietest 8 elapsed hours (11,987 tx; 99 fraud; 0.826% vs 0.138%)",High,75,6951.94,4345.07,7.4,61.9,4,7

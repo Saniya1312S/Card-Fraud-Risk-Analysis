@@ -45,8 +45,8 @@
 
 | Requirement | Delivered in |
 |---|---|
-| FR-1 to FR-5 | `PowerBI/Credit_Card_Fraud_Risk_Dashboard.pbix` |
-| FR-6 | `PowerBI/DAX_Measures.md` validation table, `Python/` notebook, `SQL/fraud_risk_analysis.sql` |
+| FR-1 to FR-5 | `PowerBI/Credit_Card_Fraud_Risk_Dashboard.pbix` and `Excel/Fraud_Risk_Workbook.xlsx` |
+| FR-6 | `PowerBI/DAX_Measures.md` validation table, `Python/` scripts (`verify_numbers.py`), `SQL/fraud_risk_analysis.sql`, Excel `Checks` sheet |
 | FR-7 | README "Limitations" section |
 | US-4 | `Python/02_statistical_and_threshold_analysis.py` and SQL Q6 |
 | US-7 | SQL Q8, `Images/10_quiet_hours_fraud_rate.png` |

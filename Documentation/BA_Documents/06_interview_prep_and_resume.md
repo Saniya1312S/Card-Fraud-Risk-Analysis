@@ -1,7 +1,9 @@
 # 06. Interview Preparation and Resume Points
 
+> Extended Amazon-style interview kit (STAR story, LPs, what went wrong): [`interview_kit.md`](interview_kit.md). Statistical details: [`../statistical_appendix.md`](../statistical_appendix.md).
+
 ## 30-second version
-> "Fraud is very rare, about 1 in 600 card transactions, so normal reports hide it. I analysed 283,726 transactions in Python and Power BI. Small transactions make up half of the fraud cases but under 1% of fraud money, while transactions above 500 hold over half of the fraud value. I also found that fraud keeps arriving when genuine traffic drops: the 8 quietest hours hold 21% of fraud in 4% of transactions. So I recommended a risk-ranked review for large amounts, step-up checks in the middle range, and automated rules for small ones."
+> "Fraud is very rare, about 1 in 600 card transactions, so normal reports hide it. I analysed 283,726 transactions in Python, SQL, Excel, and Power BI. Small transactions make up half of the fraud cases but under 1% of fraud money, while transactions above 500 hold over half of the fraud value. I estimated that tiered controls—a risk-ranked queue above 500, step-up checks in 100 to 500, and automated velocity rules below 10—could protect roughly 10,400 to 31,300 over a two-day window under 20%–60% catch assumptions, and designed a 10-day holdout pilot to validate it."
 
 ## 2-minute version
 1. **Context:** A card issuer loses money when fraud is approved, but fraud is about 0.17% of transactions, so it is hard to see.
@@ -60,8 +62,8 @@ I loaded the same cleaned file into a database and confirmed every query gives t
 Add real timestamps, merchant, location, channel and a unique transaction ID, then look at velocity rules and build a baseline model measured by precision-recall.
 
 ## Resume bullets (choose 3-4)
-- Analysed 283,726 card transactions (473 fraud cases) with Python, SQL and Power BI to quantify fraud frequency (0.167%) and financial impact (0.233% of value).
-- Showed that fraud keeps arriving when genuine traffic drops (0.83% fraud rate in the 8 quietest hours vs 0.14%, p < 0.001) and that 22% of fraud cases are exactly 1.00, a possible card-testing pattern, supporting velocity-rule recommendations.
-- Found that transactions in the "0 to 10" band hold 50.3% of fraud cases but 0.8% of fraud value, while the "500+" band holds 52.4% of fraud value, and turned this into 7 owner-assigned recommendations.
-- Built a Power BI dashboard with DAX measures validated against Python, and used 9 SQL queries (CTEs, window functions, running totals, percentiles), confidence intervals and chi-square tests to cross-check the results.
-- Wrote BA documentation (BRD, user stories, As-Is/To-Be process, risk register, stakeholder matrix) to turn the analysis into requirements for a fraud risk team.
+- Analysed 283,726 card transactions (473 fraud cases) with Python, MySQL 8, Excel and Power BI to quantify fraud frequency (0.167%) and financial impact (0.233% of value).
+- Estimated that a tiered control policy (risk-ranked 500+ queue, 100–500 step-up auth, and 0–10 velocity rules) could protect an estimated 20,874 (35.6% of baseline fraud value) over a two-day window at a 40% catch assumption, with a 10-day 50/50 holdout pilot design.
+- Built an interactive Excel Review-Cost vs Fraud-Loss Threshold Calculator and automated 14-test reconciliation suite, plus 9 SQL queries and a 3-page Power BI dashboard validated against Python.
+- Showed that fraud keeps arriving when genuine traffic drops (0.826% fraud rate in the 8 quietest hours vs 0.138%) and that 22.2% of fraud cases are exactly 1.00 (card-testing pattern), supporting velocity-rule and timestamp-capture recommendations.
+- Authored Amazon-style BA deliverables (1-page executive narrative, WBR input/output scorecard, recommendation impact cards, risk register, and assumption log).
