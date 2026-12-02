@@ -1,5 +1,5 @@
 -- =====================================================================
--- fraud_risk_analysis.sql        (works in MySQL 8+ and SQLite 3.25+)
+-- fraud_risk_analysis.sql        (MySQL 8)
 -- Credit Card Fraud & Transaction Risk Analysis
 --
 -- Purpose: the same business questions as the Python notebook and the

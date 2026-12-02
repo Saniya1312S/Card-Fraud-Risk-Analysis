@@ -1,0 +1,6 @@
+check_name,expected_val,actual_val,status
+row_count_clean,283726,283726.0,PASS
+fraud_count_clean,473,473.0,PASS
+null_amount_or_class,0,0.0,PASS
+min_amount_non_negative,0,0.0,PASS
+max_elapsed_seconds_approx_48h,172792,172792.0,PASS

@@ -1,0 +1,9 @@
+metric_type,metric_name,baseline_value,unit,green_threshold,amber_threshold,red_threshold,owner
+Output,Fraud Rate %,0.167,%,<= 0.17%,0.18% - 0.25%,> 0.25%,Head of Risk
+Output,Fraud Value Rate %,0.233,%,<= 0.23%,0.24% - 0.35%,> 0.35%,Head of Risk
+Output,500+ Band Fraud Share %,52.4,%,<= 45.0%,45.1% - 55.0%,> 55.0%,Fraud Operations Manager
+Input,500+ Risk-Ranked Queue SLA Compliance %,0.0,%,>= 95.0%,85.0% - 94.9%,< 85.0%,Fraud Operations Manager
+Input,Step-Up Challenge Completion Rate (>100),0.0,%,>= 90.0%,80.0% - 89.9%,< 80.0%,Card Product Manager
+Input,Reviews per Fraud Found (500+ Queue),267.9,ratio,<= 150,151 - 240,> 240,Fraud Operations Manager
+Input,Exact-1.00 Velocity Rule Block Coverage %,0.0,%,>= 90.0%,75.0% - 89.9%,< 75.0%,Risk Analytics Team
+Input,Mandatory Metadata Completeness % (Timestamp/Merchant/ID),0.0,%,>= 99.0%,95.0% - 98.9%,< 95.0%,Data / IT Team

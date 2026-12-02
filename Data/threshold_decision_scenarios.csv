@@ -1,0 +1,6 @@
+threshold_amount,rule_label,tx_flagged_2day,tx_flagged_per_day_at_data_vol,pct_of_all_tx,fraud_cases_caught_2day,pct_of_fraud_cases,fraud_value_covered_2day,fraud_value_per_day_at_data_vol,pct_of_fraud_value,flagged_per_fraud_found
+10,Amount > 10,183905,91952.5,64.82,235,49.68,58142.08,29071.04,99.23,782.6
+50,Amount > 50,93578,46789.0,32.98,180,38.05,56602.26,28301.13,96.61,519.9
+100,Amount > 100,56399,28199.5,19.88,125,26.43,51734.93,25867.47,88.3,451.2
+200,Amount > 200,28770,14385.0,10.14,82,17.34,45884.66,22942.33,78.31,350.9
+500,Amount > 500,9109,4554.5,3.21,34,7.19,30682.65,15341.33,52.37,267.9

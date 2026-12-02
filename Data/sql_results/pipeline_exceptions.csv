@@ -1,0 +1,4 @@
+segment,transactions,fraud_cases,fraud_rate_pct,fraud_value,owner,action_required
+500+,9109,34,0.373,30682.65,Fraud Operations Manager,HIGH RATE: Priority queue / velocity cap
+100 to 500,47290,91,0.192,21052.28,Card Product Manager,HIGH EXPOSURE: Enable step-up auth
+0 to 10,99821,238,0.238,449.31,Fraud Operations Manager,WATCH

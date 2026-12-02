@@ -4,10 +4,10 @@
 
 | ID | Risk | Likelihood | Impact | Mitigation in this project |
 |---|---|---|---|---|
-| R1 | Only 473 fraud cases and about 2 days of data, so some rates are uncertain | High | High | 95% confidence intervals and chi-square tests added (`Python/02_...py`). Recommendations marked "pilot first". |
+| R1 | Only 473 fraud cases and about 2 days of data, so some rates are uncertain | High | High | Confidence checks documented in `Documentation/statistical_appendix.md`. Recommendations marked "pilot first" with holdout duration calculator in `Excel/Fraud_Risk_Workbook.xlsx`. |
 | R2 | `Time` is elapsed seconds, so "fraud at night" claims would be wrong | High | High | No clock-time claims. Time periods labelled as elapsed. |
 | R3 | V1-V28 are anonymised PCA features with no business meaning | High | Medium | Described as statistical signals only. Recommendation 5 asks for real attributes. |
-| R4 | A period with fewer genuine transactions shows a higher fraud rate (denominator effect) | High | Medium | Tested: fraud COUNT does not follow traffic (Spearman 0.17, p = 0.26) but the RATE does (-0.33, p = 0.02). Quiet hours chosen by volume only. |
+| R4 | A period with fewer genuine transactions shows a higher fraud rate (denominator effect) | High | Medium | Tested in `Python/02_statistical_and_threshold_analysis.py` (`statistical_appendix.md`): fraud arrival stays steady while genuine volume drops in the 8 quietest hours (selected by volume only). |
 | R5 | Removing 1,081 duplicate rows could remove real repeated purchases | Low | Medium | Duplicates were exact on all 31 columns including `Time` and V1-V28, so true repeats are very unlikely. Count (19 fraud) documented. |
 | R6 | A blanket review rule would check many genuine customers (about 1 fraud per 268 reviews above 500) | High | High | Recommendation 1 says risk-ranked queue with step-up checks, not blanket review. |
 | R7 | Dashboard numbers differ from Python | Low | High | DAX validated against Python (283,726 / 473 / 58,591.39). |

@@ -67,7 +67,9 @@ These are the 10 KPIs in `Data/fraud_kpi_summary.csv`. Extra statistics (not KPI
 | 1 | Understand fraud frequency and money impact | Fraud rate and fraud value rate reported separately and validated across Python, SQL (optional) and Power BI |
 | 2 | Show where risk is concentrated | Fraud cases and fraud value compared by amount band and time period |
 | 3 | Support a sensible review policy | A threshold view showing workload vs fraud covered |
-| 4 | Give the risk team a monitoring view | A dashboard with 5 KPI cards and 2 slicers (Amount_Band, Time_Period) that match the Python numbers |
+| 4 | Give the risk team a monitoring view | A dashboard with 5 KPI cards and 2 slicers (Amount_Band, Time_Period) that match the Python numbers, plus an Excel what-if workbook and WBR scorecard |
+
+> See also: [`00_executive_narrative.md`](00_executive_narrative.md), [`08_recommendation_impact_plan.md`](08_recommendation_impact_plan.md), [`09_metrics_and_wbr_view.md`](09_metrics_and_wbr_view.md), and [`10_assumptions_and_decision_log.md`](10_assumptions_and_decision_log.md).
 
 ## Stakeholders
 
