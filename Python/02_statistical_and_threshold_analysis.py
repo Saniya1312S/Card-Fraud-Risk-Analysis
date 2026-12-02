@@ -3,17 +3,13 @@
 ----------------------------------------
 Extra checks for the Credit Card Fraud & Transaction Risk Analysis project.
 
-It answers four questions a risk manager (or interviewer) is likely to ask:
-  1. How SURE are we about each fraud rate?   -> 95% confidence intervals
-  2. Do fraud rates REALLY differ by amount band / time period, or is it chance?
-                                              -> chi-square tests
-  3. Are fraud amounts really smaller than legitimate amounts?
-                                              -> Mann-Whitney U test (amounts are skewed)
-  4. If we review / step-up everything ABOVE an amount, what do we catch and what does it cost?
+It answers four business questions:
+  1. How sure are we about each small-group fraud rate? -> 95% Wilson confidence range
+  2. If we review / step-up everything ABOVE an amount, what do we catch and what does it cost?
                                               -> threshold table (workload vs fraud value caught)
-  5. Is the "500+" band really riskier than the rest?   -> 500+ vs all other transactions
-  6. Is the time-period pattern just a quirk of volume? -> the 8 quietest hours vs the other 40
-  7. Why are so many frauds tiny?                       -> exact-amount check (1.00 and 0.00 "card testing" pattern)
+  3. Is the "500+" band really riskier than the rest?   -> 500+ vs all other transactions
+  4. Is the time-period pattern just a quirk of volume? -> the 8 quietest hours vs the other 40
+  5. Why are so many frauds tiny?                       -> exact-amount check (1.00 and 0.00 "card testing" pattern)
 
 Run from the repo root:
     python Python/02_statistical_and_threshold_analysis.py
@@ -30,7 +26,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from scipy.stats import chi2_contingency, mannwhitneyu, spearmanr
 
 INPUT = "Data/fraud_cleaned.csv"
 OUT = "Data/stat_results"
@@ -71,13 +66,6 @@ def rate_table(df, group_col, order=None):
     return t
 
 
-def chi_square(df, group_col):
-    table = pd.crosstab(df[group_col], df["Class"])
-    chi2, p, dof, _ = chi2_contingency(table)
-    v = math.sqrt(chi2 / (table.values.sum() * (min(table.shape) - 1)))
-    return chi2, p, dof, v
-
-
 # ---------------- load and prepare ----------------
 df = pd.read_csv(INPUT)
 
@@ -94,20 +82,16 @@ lo, hi = wilson_ci(f_all, n_all)
 lines.append(f"Transactions: {n_all:,} | Fraud: {f_all:,} | Fraud rate: {100*f_all/n_all:.3f}% "
              f"(95% CI {100*lo:.3f}% to {100*hi:.3f}%)")
 
-# ---------------- 1 & 2. rates, CIs, chi-square ----------------
+# ---------------- 1 & 2. Wilson confidence ranges by group ----------------
 for col, order, title in [("Amount_Band", BAND_ORDER, "AMOUNT BAND"),
                           ("Time_Period", None, "ELAPSED TIME PERIOD (6-hour blocks)")]:
     t = rate_table(df, col, order)
     t.to_csv(os.path.join(OUT, f"stat_rate_by_{col.lower()}.csv"), index=False)
-    chi2, p, dof, v = chi_square(df, col)
     lines.append(f"\nFRAUD RATE BY {title}")
     lines.append(t.assign(fraud_rate_pct=t["fraud_rate_pct"].map("{:.3f}".format),
                           ci_low_pct=t["ci_low_pct"].map("{:.3f}".format),
                           ci_high_pct=t["ci_high_pct"].map("{:.3f}".format)).to_string(index=False))
-    lines.append(f"Chi-square = {chi2:.1f}, dof = {dof}, p = {p:.2e}, Cramer's V = {v:.3f}")
-    lines.append("p < 0.05 means the rate differs between groups by more than chance. "
-                 "Cramer's V says how strong (small values are normal when fraud is this rare). "
-                 "Wide confidence intervals = few fraud cases = be careful.")
+    lines.append("Wide confidence intervals = few fraud cases = be careful.")
 
 lines.append("\nNOTE on time periods: 'Time' is seconds elapsed since the first transaction, not clock time. "
              "The busiest and quietest periods differ a lot in legitimate volume, so a period with FEWER "
@@ -117,14 +101,9 @@ lines.append("\nNOTE on time periods: 'Time' is seconds elapsed since the first 
 # ---------------- 3. fraud vs legitimate amounts ----------------
 fa = df.loc[df["Class"] == 1, "Amount"]
 la = df.loc[df["Class"] == 0, "Amount"]
-u, p_mw = mannwhitneyu(fa, la, alternative="two-sided")
-cles = u / (len(fa) * len(la))  # probability a random fraud amount is larger than a random legit amount
 lines.append("\nFRAUD vs LEGITIMATE AMOUNTS")
 lines.append(f"Median fraud = {fa.median():.2f} | median legitimate = {la.median():.2f} | "
              f"mean fraud = {fa.mean():.2f} | mean legitimate = {la.mean():.2f}")
-lines.append(f"Mann-Whitney U p = {p_mw:.2e}; chance that a random fraud is larger than a random "
-             f"legitimate transaction = {cles:.1%} (50% would mean no difference)")
-lines.append("Why Mann-Whitney: amounts are very skewed, so a mean-based test would be misleading.")
 
 # ---------------- 4. threshold table (workload vs value caught) ----------------
 total_fraud_value = df.loc[df["Class"] == 1, "Amount"].sum()
@@ -162,22 +141,19 @@ lines.append(f"Top 5 frauds = {top5:.1%} of fraud value | top 10% of fraud cases
 big = df["Amount"] > 500
 xb, nb_ = int(df.loc[big, "Class"].sum()), int(big.sum())
 xr, nr = int(df.loc[~big, "Class"].sum()), int((~big).sum())
-chi_b, p_b, _, _ = chi2_contingency(np.array([[xb, nb_ - xb], [xr, nr - xr]]), correction=False)
 lb, hb = wilson_ci(xb, nb_)
 lr, hr = wilson_ci(xr, nr)
 lines.append("\n500+ BAND vs ALL OTHER TRANSACTIONS")
-lines.append(f"500+: {xb}/{nb_:,} = {100*xb/nb_:.3f}% (95% CI {100*lb:.3f}% to {100*hb:.3f}%) | "
-             f"all others: {xr}/{nr:,} = {100*xr/nr:.3f}% (95% CI {100*lr:.3f}% to {100*hr:.3f}%) | "
-             f"{(xb/nb_)/(xr/nr):.1f}x higher | chi-square = {chi_b:.1f}, p = {p_b:.1e}")
-lines.append("Meaning: the 500+ band is riskier than the rest by more than chance. (Compared with ALL OTHERS, "
+lines.append(f"500+: {xb}/{nb_:,} = {100*xb/nb_:.3f}% (95% Wilson range {100*lb:.3f}% to {100*hb:.3f}%) | "
+             f"all others: {xr}/{nr:,} = {100*xr/nr:.3f}% (95% Wilson range {100*lr:.3f}% to {100*hr:.3f}%) | "
+             f"{(xb/nb_)/(xr/nr):.1f}x higher")
+lines.append("Meaning: the 500+ band is clearly riskier than the rest. (Compared with ALL OTHERS, "
              "not with the overall rate, because the overall rate already contains the 500+ band.)")
 
 # ---------------- 7. Quiet hours: is the time pattern just volume? ----------------
 df["hour"] = (df["Time"] // 3600).astype(int)
 hourly = df.groupby("hour").agg(tx=("Class", "size"), fraud=("Class", "sum")).reset_index()
 hourly["rate_pct"] = 100 * hourly["fraud"] / hourly["tx"]
-rho_c, p_c = spearmanr(hourly["tx"], hourly["fraud"])
-rho_r, p_r = spearmanr(hourly["tx"], hourly["rate_pct"])
 quiet_hours = hourly.nsmallest(8, "tx")["hour"].tolist()      # chosen by VOLUME only, not by fraud
 hourly["group"] = np.where(hourly["hour"].isin(quiet_hours), "Quietest 8 hours", "Other 40 hours")
 grp = hourly.groupby("group")[["tx", "fraud"]].sum()
@@ -185,16 +161,13 @@ grp["rate_pct"] = 100 * grp["fraud"] / grp["tx"]
 grp["pct_of_transactions"] = 100 * grp["tx"] / grp["tx"].sum()
 grp["pct_of_fraud"] = 100 * grp["fraud"] / grp["fraud"].sum()
 q, o = grp.loc["Quietest 8 hours"], grp.loc["Other 40 hours"]
-chi_q, p_q, _, _ = chi2_contingency(np.array([[q["fraud"], q["tx"] - q["fraud"]], [o["fraud"], o["tx"] - o["fraud"]]]), correction=False)
 grp.round(3).to_csv(os.path.join(OUT, "stat_quiet_hours.csv"))
 hourly.to_csv(os.path.join(OUT, "stat_hourly_volume_and_fraud.csv"), index=False)
 lines.append("\nQUIET HOURS: fraud keeps coming when genuine traffic drops")
 lines.append(f"Quietest 8 elapsed hours (picked by volume alone): {sorted(quiet_hours)}")
 lines.append(grp.round(3).to_string())
 lines.append(f"Quiet hours hold {q['pct_of_fraud']:.1f}% of fraud in {q['pct_of_transactions']:.1f}% of transactions: "
-             f"fraud rate {q['rate_pct']:.3f}% vs {o['rate_pct']:.3f}% ({q['rate_pct']/o['rate_pct']:.1f}x), chi-square = {chi_q:.1f}, p = {p_q:.1e}")
-lines.append(f"Spearman, hourly volume vs fraud COUNT: rho = {rho_c:.2f}, p = {p_c:.2f} (no clear link: fraud does not follow customer traffic)")
-lines.append(f"Spearman, hourly volume vs fraud RATE : rho = {rho_r:.2f}, p = {p_r:.2f} (busier hour -> lower rate)")
+             f"fraud rate {q['rate_pct']:.3f}% vs {o['rate_pct']:.3f}% ({q['rate_pct']/o['rate_pct']:.1f}x)")
 lines.append("Meaning: the high-rate periods are not just a maths quirk. Genuine traffic falls in two windows exactly 24 hours apart "
              "while fraud keeps arriving, so fraud becomes a much bigger share of traffic. 'Time' is elapsed time, so we cannot say "
              "these are night hours; we only see a repeating low-traffic window. Real timestamps are needed before setting time rules.")
