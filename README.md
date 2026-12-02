@@ -9,7 +9,9 @@
 ![Excel](https://img.shields.io/badge/Excel-Threshold%20Calculator-217346?logo=microsoftexcel&logoColor=white)
 ![Power BI](https://img.shields.io/badge/Power%20BI-DAX%20Dashboard-F2C811?logo=powerbi&logoColor=black)
 
-[![Credit Card Fraud & Transaction Risk Dashboard: Overview](Images/dashboard_page1.png)](Images/dashboard_page1.png)
+![Power BI fraud risk dashboard showing five headline KPIs, amount-band fraud rates, elapsed-time spikes, and active slicers](Images/dashboard_page1.png)
+
+**Figure 1. Power BI Overview and Fraud Analysis Snapshot.** Shows `284K` transactions, `473` frauds (`0.167%`), `58.59K` fraud value (`0.233%`), amount-band charts, elapsed-time line, and `Amount_Band` (`0 to 10`) / `Time_Period` (`0 to 6 hrs`) slicers highlighted. Supports `R1` (`500+` = `52.4%` value) and `R3` (`0–10` = `50.3%` cases). *Note: this screenshot is out of date and will be re-exported (it still includes three charts that now sit on Page 2, with slicers active).*
 
 | 283,726 | 473 | 0.167% | 0.233% | 52.4% |
 |:---:|:---:|:---:|:---:|:---:|
@@ -64,6 +66,8 @@ flowchart TD
     E3 --> A3["Action R4/R7: Capture real clock timestamps, then tighten off-peak step-up"]
 ```
 
+*How to read this diagram: Follow top-to-bottom from the main problem box to its three root causes, the verified dataset evidence beneath each cause, and the mapped actions (`R1`–`R7`).*
+
 | Stakeholder | Decision Needed | Primary Artifact |
 |---|---|---|
 | **Fraud Operations Manager** | Where to draw manual review thresholds and size analyst queues | Excel Threshold Calculator (`Excel/Fraud_Risk_Workbook.xlsx`), SQL Q6 |
@@ -114,9 +118,13 @@ flowchart TD
 5. **Low-traffic elapsed windows:** The 8 quietest elapsed hours (`[2–5, 26–29]`, picked solely by lowest volume, 24 hours apart) hold `20.9%` of all fraud (`99` cases) in `4.2%` of traffic (`11,987` transactions)—a `0.826%` fraud rate vs `0.138%` in the other 40 hours (`6.0x`). **So what:** Fraud stays relatively steady when legitimate traffic drops, pointing to an off-peak control opportunity once clock time is logged. **Action:** `R4` + `R7`. **Confidence:** High on volume separation (`99` vs `374` cases); Medium on operational timing until real timestamps replace elapsed seconds.
 6. **Headline KPI trap:** Saying "all transactions are legitimate" gives `99.83%` accuracy while catching zero fraud, and average fraud (`123.87`) hides that typical fraud is smaller than typical genuine spend (median `9.82` vs `22.00`). **So what:** Monitoring teams must track fraud rate (`0.167%`), fraud value rate (`0.233%`), and `500+` share (`52.4%`) weekly. **Action:** `R6` (`WBR_View`). **Confidence:** High (`283,726` transactions reconciled across Python, SQL, and Power BI).
 
-![Quiet hours](Images/10_quiet_hours_fraud_rate.png)
+![Dual-axis bar and line chart of hourly transactions and fraud rate across 48 elapsed hours](Images/10_quiet_hours_fraud_rate.png)
 
-![Card testing amounts](Images/11_card_testing_amounts.png)
+**Figure 2. Hourly Traffic Volume vs Fraud Rate Across 48 Elapsed Hours.** Grey bars show total transactions per hour (left axis), orange bars mark the 8 quietest hours, and the red line tracks fraud rate % (right axis). Quiet hours hold `20.9%` of fraud in `4.2%` of traffic (`0.826%` vs `0.138%`). Supports `R4` and `R7`.
+
+![Grouped bar chart comparing exact amounts 1.00, 0.00, and 99.99 between fraud and genuine transactions](Images/11_card_testing_amounts.png)
+
+**Figure 3. Exact-Amount Clustering in Fraud vs Genuine Transactions.** Red bars show `% of fraud cases` and blue bars show `% of genuine transactions` at `1.00`, `0.00`, and `99.99`. Fraud spikes at `1.00` (`22.2%` vs `4.8%`), `0.00` (`5.3%` vs `0.6%`), and `99.99` (`5.7%` vs `0.1%`). Supports `R3` automated velocity rules.
 
 **More findings (detail):**
 
@@ -144,23 +152,43 @@ All impact figures below are **projected, estimates based on stated assumptions*
 
 ---
 
-## 8. Dashboards (Excel & Power BI)
+## 8. Dashboard Guide (Power BI & Excel)
 
-### Excel Risk & Threshold Cost-Benefit Workbook (`Excel/Fraud_Risk_Workbook.xlsx`)
-Built from aggregated CSVs in `Data/` with live formulas (`SUMIFS`, `INDEX/MATCH`), named ranges, data-validation scenario dropdown (`Low / Base / High`), 4 charts, a **Review-Cost vs Fraud-Loss Threshold Calculator** (signature decision tool), **`WBR_View`**, **`Exceptions`**, **`Pilot_Scorecard`**, and a **14-test `Checks` sheet**. *(Uses dynamic formula tables rather than PivotTables.)*
+- **Status:** **Power BI:** built (`PowerBI/Credit_Card_Fraud_Risk_Dashboard.pbix`, 3 existing pages; `Images/dashboard_page1.png` is out of date and needs manual re-export with slicers cleared; 3 new pages in `PAGE_SPEC.md` are planned). **Excel:** built (`Excel/Fraud_Risk_Workbook.xlsx`, `17` sheets, `0` PivotTables, `4` charts, `14/14` `PASS`).
+- **How to use it:** In Power BI, clear both `Amount_Band` and `Time_Period` slicers first to view full totals, then filter `500+` or `0 to 10` to compare exposure vs case volume. In Excel `Impact_Calculator`, change the blue assumptions (`Scenario_Choice`, `Assumed_Daily_Tx_Vol`, `Assumed_Review_Cost`, `Assumed_Post_Catch_Recovery`) to recalculate net benefit and pilot days automatically.
 
 ### Power BI Dashboard (`PowerBI/Credit_Card_Fraud_Risk_Dashboard.pbix`)
-Data cleaning and feature creation were done in Python; Power BI loads `Data/fraud_cleaned.csv` directly without Power Query steps.
+Data cleaning and feature creation run in Python; Power BI loads `Data/fraud_cleaned.csv` directly.
 
-| Page (verified in `.pbix` `Report/Layout`) | Visuals |
-|---|---|
-| **1. Overview** (`CREDIT CARD FRAUD & TRANSACTION RISK DASHBOARD`) | 5 KPI cards (`Total Transactions`, `Fraud Transactions`, `Fraud Rate %`, `Fraud Transaction`, `Fraud Value Rate %`), `Fraud vs Legitimate Transactions` donut, `Fraud Rate by Transaction Amount` column chart, slicers `Amount_Band` & `Time_Period` |
-| **2. Fraud Analysis** | `Fraud Rate by Elapsed Time` line chart, `Fraud Frequency vs Financial Impact` column chart, `Transaction Amount Distribution` column chart, `TOP 10 FRAUDULENT TRANSACTIONS` table, same two slicers |
-| **3. IR** (`Insights & Risk Recommendations`) | Key findings and 5 headline recommendations (text) |
+| Page / Status | Business Question | Main KPIs / Visuals | Slicers / Inputs | Supports |
+|---|---|---|---|---|
+| **1. Overview** *(built in `.pbix`)* | What is overall fraud exposure and which amount band carries the most loss? | 5 KPI cards (`284K` tx, `473` frauds, `0.167%`, `58.59K`, `0.233%`), donut chart, Fraud Rate by Amount Band column chart | `Amount_Band`, `Time_Period` | Finding 1, Finding 6, `R1` |
+| **2. Fraud Analysis** *(built in `.pbix`)* | How do elapsed-time spikes, frequency vs value, and top frauds behave? | `Fraud Rate by Elapsed Time` line, `Fraud Frequency vs Financial Impact` columns, `Transaction Amount Distribution`, `TOP 10 FRAUDULENT TRANSACTIONS` table | `Amount_Band`, `Time_Period` | Finding 2, Finding 3, Finding 5, `R3`, `R4` |
+| **3. IR** *(built in `.pbix`; rename to `Insights & Risk Recommendations`)* | What are the headline findings and next actions? | 3 text boxes summarizing findings and 5 recommendations | None | `R1`–`R5` |
+| **4. Threshold Decision** *(planned, `PAGE_SPEC.md`)* | Which cutoff (`>10` to `>500`) maximizes net benefit? | Threshold table + Net Benefit curve | `Param Daily Tx`, `Review Cost`, `Recovery Share` | `R1`, `R2` |
+| **5. Recommendations & Impact** *(planned, `PAGE_SPEC.md`)* | What are Low/Base/High 2-day protection estimates? | Impact comparison bars + Pilot timeline table | Scenario selector | `R1`–`R4` |
+| **6. WBR View** *(planned, `PAGE_SPEC.md`)* | Are input controls and output risk KPIs stable weekly? | WBR scorecard + exception flags | Elapsed period | `R6` |
 
-*Note: `Images/dashboard_page1.png` was exported before three charts moved to Page 2 in `.pbix`; see [`PowerBI/BUILD_CHECKLIST.md`](PowerBI/BUILD_CHECKLIST.md) for screenshot re-export and new page specs (`Threshold Decision`, `Recommendations & Impact`, `WBR View`).*
+![Power BI Fraud Analysis page showing elapsed-time spikes, frequency vs financial impact, amount distribution, and top 10 frauds](Images/dashboard_page2.png)
 
-[![Credit Card Fraud & Transaction Risk Dashboard: Fraud Analysis](Images/dashboard_page2.png)](Images/dashboard_page2.png)
+**Figure 4. Power BI Fraud Analysis Page (Page 2).** Shows elapsed-hour fraud peaks (`1.335%`–`1.556%`), frequency vs value (`0–10`: `50%` cases / `1%` value; `500+`: `7%` cases / `52%` value), amount stats, and top 10 frauds (`2,125.87` max), with `0 to 10` and `0 to 6 hrs` slicers highlighted. Supports `R1`, `R3`, `R4`.
+
+### Excel Workbook Guide (`Excel/Fraud_Risk_Workbook.xlsx`)
+Blue text on light-blue fill marks editable assumptions; `Impact_Calculator` includes a `Low / Base / High` scenario selector dropdown (`B5`).
+
+| Sheet | Purpose | What to Look At |
+|---|---|---|
+| `README_Guide` | Navigation & colour rules | Sheet map, what-if rules, and colour legend |
+| `Executive_Dashboard` | Headline KPIs and visual story | `5` live KPI cards + `4` embedded charts |
+| `Analysis` | Formula-driven summary tables | Amount band, time period, thresholds, exact amounts, quiet hours |
+| `Impact_Calculator` | What-if model & signature decision tool | Review-Cost vs Fraud-Loss Threshold Calculator + `R1`–`R4` scenario & pilot days |
+| `Insights` | Decision-ready findings | Top `6` findings (`Insight / So what / Action / Confidence`) |
+| `WBR_View` | Weekly business review scorecard | Input vs output KPIs with Green/Amber/Red thresholds |
+| `Exceptions` | Exception alert queue | Flagged bands/hours exceeding risk thresholds |
+| `Pilot_Scorecard` | 50/50 holdout pilot tracker | Sample size, duration, success & stop-loss rules |
+| `Checks` | Automated reconciliation audit | `14` formula tests (`100% PASS`) |
+| `Data_Notes` | Data lineage & caveats | Source, `1,081` duplicate removal, elapsed-time limit |
+| `Data_*` (`7` sheets) | Aggregated CSV tables | `Data_KPIs`, `Data_Amount_Band`, `Data_Time_Period`, `Data_Thresholds`, `Data_Exact_Amounts`, `Data_Quiet_Hours`, `Data_Tx_Type` |
 
 ---
 

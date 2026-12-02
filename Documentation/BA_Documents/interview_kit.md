@@ -11,7 +11,7 @@
 1. **Business problem:** Fraud occurs in only `0.167%` of card transactions (`473` of `283,726`), so overall accuracy (`99.83%`) hides losses while blanket manual review overwhelms analysts (`268` reviews per fraud even above `500`).
 2. **Data & validation:** I audited `284,807` ULB Kaggle rows, removed `1,081` exact 31-column duplicates (`19` frauds) leaving `283,726` cleaned rows, and verified `0` nulls and `0` negative amounts in Python and SQL (`SQL/03_validate_load.sql`, `Python/verify_numbers.py`).
 3. **Three key findings:** (1) `500+` holds `52.4%` of fraud value (`30,682.65`) in `3.2%` of traffic (`9,109` tx); (2) `0 to 10` generates `50.3%` of fraud cases (`238`) for `0.8%` of value (`22.2%` at `1.00`, fitting card testing); (3) the 8 quietest elapsed hours (`4.2%` of traffic) hold `20.9%` of fraud (`0.826%` vs `0.138%`), though elapsed seconds cannot confirm clock time.
-4. **Recommendation, estimate & pilot:** I proposed a risk-ranked queue above `500` (`R1`), step-up authentication for `100 to 500` (`R2`), and automated velocity rules below `10` (`R3`). I estimated that stopping `20% / 40% / 60%` across these non-overlapping bands would protect `10,437 / 20,874 / 31,311` over 2 days, and designed a `10`-day 50/50 holdout pilot (`80%` power at dataset's `141,863` tx/day span-derived volume) with a `0.5%` false-decline stop rule.
+4. **Recommendation, estimate & pilot:** I proposed a risk-ranked queue above `500` (`R1`), step-up authentication for `100 to 500` (`R2`), and automated velocity rules below `10` (`R3`). I estimated that stopping `20% / 40% / 60%` across these non-overlapping bands would protect an estimated `10,437 / 20,874 / 31,311` over 2 days, and designed a `10`-day 50/50 holdout pilot (`80%` power at dataset's `141,863` tx/day span-derived volume) with a `0.5%` false-decline stop rule.
 5. **Next step:** Capture real clock timestamps, card IDs, merchant codes, and analyst review costs (`R7`) to calibrate net benefit in `Excel/Fraud_Risk_Workbook.xlsx`.
 
 ---
@@ -27,13 +27,13 @@
 ### Story B — Bias for Action (Threshold Cost-Benefit & Exception Rules)
 - **Situation:** Stakeholders lacked a clear rule on where to draw the manual review line because Kaggle lacks review cost data.
 - **Task:** Turn `SQL Q6` (`>10` to `>500`) into an actionable review policy and same-day exception alerting.
-- **Action:** Built the **Review-Cost vs Fraud-Loss Threshold Calculator** in `Excel/Fraud_Risk_Workbook.xlsx` with editable blue assumptions (`daily volume`, `review cost`, `recovery rate`), plus `SQL/07_exceptions.sql` and `Pilot_Scorecard`.
+- **Action:** Built the **Review-Cost vs Fraud-Loss Threshold Calculator** in `Excel/Fraud_Risk_Workbook.xlsx` with editable blue assumptions (`daily volume`, `review cost`, `post-catch recoverable share`), plus `SQL/07_exceptions.sql` and `Pilot_Scorecard`.
 - **Result (Estimated):** Showed blanket review at `5.00`/alert loses money across all thresholds, justifying a risk-ranked `500+` queue (`R1`, estimated `12,273.06` protected at `40%`) and automated `0–10` velocity rules (`R3`).
 
 ### Story C — Ownership of Data Accuracy (Reconciliation & Independent Verification)
 - **Situation:** Metrics lived across Python, MySQL 8 SQL, Excel, and Power BI, creating drift risk.
 - **Task:** Guarantee every headline number reconciles end-to-end.
-- **Action:** Built `Python/verify_numbers.py` recomputing `33` checks directly from `Data/fraud_cleaned.csv`, `SQL/10_data_health.sql` (`4/4 PASS`), and a `14`-test Excel `Checks` sheet (`ALL PASS`).
+- **Action:** Built `Python/verify_numbers.py` recomputing `44` checks directly from `Data/fraud_cleaned.csv`, `SQL/10_data_health.sql` (`4/4 PASS`), and a `14`-test Excel `Checks` sheet (`ALL PASS`).
 - **Result:** Caught and documented that `Images/dashboard_page1.png` showed charts stored on Page 2 of `.pbix` `Report/Layout`, flagging the manual re-export cleanly.
 
 ---

@@ -12,6 +12,8 @@ flowchart LR
     E --> G["09_pilot_scorecard & 10_data_health"]
 ```
 
+*How to read this diagram: Follow left-to-right from raw CSV ingestion (`01`–`02`), load reconciliation (`03`), and deduplication (`04`) into the star mart (`05`) that feeds monitoring and pilot views (`06`–`10`).*
+
 | Script | Purpose |
 |---|---|
 | `00_create_and_load.sql` / `fraud_risk_analysis.sql` | Original 1-table setup and 9 analytical queries (`Q1`–`Q9`) |
