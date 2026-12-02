@@ -7,8 +7,7 @@ Amount_Band  transactions  fraud fraud_rate_pct ci_low_pct ci_high_pct
   50 to 100         37179     55          0.148      0.114       0.192
  100 to 500         47290     91          0.192      0.157       0.236
        500+          9109     34          0.373      0.267       0.521
-Chi-square = 117.6, dof = 4, p = 1.71e-24, Cramer's V = 0.020
-p < 0.05 means the rate differs between groups by more than chance. Cramer's V says how strong (small values are normal when fraud is this rare). Wide confidence intervals = few fraud cases = be careful.
+Wide confidence intervals = few fraud cases = be careful.
 
 FRAUD RATE BY ELAPSED TIME PERIOD (6-hour blocks)
  Time_Period  transactions  fraud fraud_rate_pct ci_low_pct ci_high_pct
@@ -20,15 +19,12 @@ FRAUD RATE BY ELAPSED TIME PERIOD (6-hour blocks)
 36 to 42 hrs         49390     62          0.126      0.098       0.161
 42 to 48 hrs         42808     52          0.121      0.093       0.159
  6 to 12 hrs         34897     91          0.261      0.212       0.320
-Chi-square = 201.9, dof = 7, p = 4.64e-40, Cramer's V = 0.027
-p < 0.05 means the rate differs between groups by more than chance. Cramer's V says how strong (small values are normal when fraud is this rare). Wide confidence intervals = few fraud cases = be careful.
+Wide confidence intervals = few fraud cases = be careful.
 
 NOTE on time periods: 'Time' is seconds elapsed since the first transaction, not clock time. The busiest and quietest periods differ a lot in legitimate volume, so a period with FEWER normal transactions can show a HIGHER fraud rate even when fraud cases are similar (a denominator effect).
 
 FRAUD vs LEGITIMATE AMOUNTS
 Median fraud = 9.82 | median legitimate = 22.00 | mean fraud = 123.87 | mean legitimate = 88.41
-Mann-Whitney U p = 2.69e-05; chance that a random fraud is larger than a random legitimate transaction = 44.4% (50% would mean no difference)
-Why Mann-Whitney: amounts are very skewed, so a mean-based test would be misleading.
 
 THRESHOLD TABLE: what a simple 'check everything above X' rule catches and costs
         rule  transactions_flagged  pct_of_all_transactions  fraud_cases_caught  pct_of_fraud_cases  pct_of_fraud_value  flagged_per_fraud_found
@@ -43,8 +39,8 @@ CONCENTRATION OF FRAUD VALUE
 Top 5 frauds = 14.1% of fraud value | top 10% of fraud cases = 61.6% of fraud value
 
 500+ BAND vs ALL OTHER TRANSACTIONS
-500+: 34/9,109 = 0.373% (95% CI 0.267% to 0.521%) | all others: 439/274,617 = 0.160% (95% CI 0.146% to 0.176%) | 2.3x higher | chi-square = 24.1, p = 9.0e-07
-Meaning: the 500+ band is riskier than the rest by more than chance. (Compared with ALL OTHERS, not with the overall rate, because the overall rate already contains the 500+ band.)
+500+: 34/9,109 = 0.373% (95% Wilson range 0.267% to 0.521%) | all others: 439/274,617 = 0.160% (95% Wilson range 0.146% to 0.176%) | 2.3x higher
+Meaning: the 500+ band is clearly riskier than the rest. (Compared with ALL OTHERS, not with the overall rate, because the overall rate already contains the 500+ band.)
 
 QUIET HOURS: fraud keeps coming when genuine traffic drops
 Quietest 8 elapsed hours (picked by volume alone): [2, 3, 4, 5, 26, 27, 28, 29]
@@ -52,9 +48,7 @@ Quietest 8 elapsed hours (picked by volume alone): [2, 3, 4, 5, 26, 27, 28, 29]
 group                                                                       
 Other 40 hours    271739    374     0.138               95.775         79.07
 Quietest 8 hours   11987     99     0.826                4.225         20.93
-Quiet hours hold 20.9% of fraud in 4.2% of transactions: fraud rate 0.826% vs 0.138% (6.0x), chi-square = 326.8, p = 4.9e-73
-Spearman, hourly volume vs fraud COUNT: rho = 0.17, p = 0.26 (no clear link: fraud does not follow customer traffic)
-Spearman, hourly volume vs fraud RATE : rho = -0.33, p = 0.02 (busier hour -> lower rate)
+Quiet hours hold 20.9% of fraud in 4.2% of transactions: fraud rate 0.826% vs 0.138% (6.0x)
 Meaning: the high-rate periods are not just a maths quirk. Genuine traffic falls in two windows exactly 24 hours apart while fraud keeps arriving, so fraud becomes a much bigger share of traffic. 'Time' is elapsed time, so we cannot say these are night hours; we only see a repeating low-traffic window. Real timestamps are needed before setting time rules.
 
 EXACT-AMOUNT PATTERN (possible 'card testing')

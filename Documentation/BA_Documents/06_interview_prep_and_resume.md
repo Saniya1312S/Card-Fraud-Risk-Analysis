@@ -32,7 +32,7 @@ Anonymised features produced by a PCA transformation to protect customer data. T
 `Time` is seconds elapsed since the first transaction, not clock time. I can only talk about elapsed periods.
 
 **Q6. Why was fraud rate highest in two of the quietest periods?**
-Partly a denominator effect, so I tested it. Fraud COUNT per hour does not follow traffic (Spearman 0.17, not significant), but the RATE falls as traffic rises (-0.33). The 8 quietest hours, picked by volume alone, hold 21% of fraud in 4% of transactions: a rate of 0.83% against 0.14%. They are two windows exactly 24 hours apart, but because `Time` is elapsed time I do not call them night. I recommend real timestamps before setting time rules.
+Partly a denominator effect, so I checked hourly fraud counts against traffic. The 8 quietest hours, picked by volume alone, hold 20.9% of fraud (99 cases) in 4.2% of transactions: a rate of 0.826% against 0.138%. They are two windows exactly 24 hours apart, but because `Time` is elapsed time I do not call them night. I recommend real timestamps before setting time rules.
 
 **Q7. Why use the median for amounts?**
 Amounts are skewed. A few large frauds pull the average up (123.87) while the typical fraud is only 9.82.
@@ -44,7 +44,7 @@ I removed 1,081 rows that were identical on all 31 columns, including `Time` and
 I validated the DAX measures against Python: 283,726 transactions, 473 fraud and 58,591.39 fraud value.
 
 **Q10. Is the fraud rate difference between amount bands real or luck?**
-I ran chi-square tests and calculated 95% confidence intervals. I compared "500+" with all other transactions: 0.373% (95% interval 0.27% to 0.52%) against 0.160% (0.15% to 0.18%), 2.3 times higher, chi-square p < 0.001. I compared it with the others, not the overall rate, because the overall rate already contains the 500+ band. The effect is modest (Cramer's V about 0.02) because fraud is so rare. Time periods have fewer cases each, so I treat them with more care.
+I calculated 95% Wilson confidence ranges for small groups. Comparing "500+" with all other transactions gives 0.373% (95% Wilson range 0.27% to 0.52%) against 0.160% (0.15% to 0.18%) — about 2.3 times higher. I compared it with the others, not the overall rate, because the overall rate already contains the 500+ band. Time periods have fewer cases each, so I treat them with more care.
 
 **Q11. A risk manager asks: should we check everything above 500?**
 Blanket review means about 268 checks per fraud found, with 99.6% hitting genuine customers. I would rank by risk and use step-up checks first, and pilot it before rollout.
@@ -53,7 +53,7 @@ Blanket review means about 268 checks per fraud found, with 99.6% hitting genuin
 105 of 473 frauds (22%) are exactly 1.00, against 4.8% of genuine transactions; another 25 are exactly 0.00. In total 36% of fraud cases are 1.00 or less, yet they hold only 0.2% of fraud value. This fits card testing, where a fraudster checks a stolen card with a tiny charge. The data has no card ID, so I cannot confirm it. It supports velocity rules for small repeated amounts.
 
 **Q14. Are fraud amounts really different from genuine ones?**
-Yes, in the middle, not the average. A Mann-Whitney test gives p < 0.001 and the typical fraud is smaller (median 9.82 vs 22.00). The average is higher (123.87 vs 88.41) only because of a few large cases, which is why I use the median.
+Yes, in the middle, not the average. Typical fraud is smaller (median 9.82 vs 22.00). The average is higher (123.87 vs 88.41) only because of a few large cases, which is why I use the median.
 
 **Q15. How did you check your SQL?**
 I loaded the same cleaned file into a database and confirmed every query gives the same numbers as Python and Power BI (283,726 / 473 / 58,591.39 / 0.167% / 0.233%).
