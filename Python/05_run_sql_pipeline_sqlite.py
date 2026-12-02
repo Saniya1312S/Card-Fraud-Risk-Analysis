@@ -1,9 +1,10 @@
 """
 05_run_sql_pipeline_sqlite.py
 -----------------------------
-Note: MySQL 8 is not running in this environment, so this script runs the
-equivalent SQL pipeline logic in SQLite against Data/fraud_cleaned.csv and
-saves real outputs to Data/load_reconciliation.csv and Data/sql_results/.
+MySQL 8 syntax; logic tested locally in SQLite; not executed on a MySQL 8 server.
+This script runs the equivalent SQL pipeline logic in SQLite against
+Data/fraud_cleaned.csv and saves real outputs to Data/load_reconciliation.csv
+and Data/sql_results/.
 
 Run from the repo root:
     python Python/05_run_sql_pipeline_sqlite.py

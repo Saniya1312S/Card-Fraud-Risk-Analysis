@@ -92,14 +92,14 @@ flowchart TD
 
 1. **Audit & clean in Python:** Removed `1,081` exact duplicates and engineered `Transaction_Type`, `Time_Hours`, `Time_Period`, `Elapsed_Hour`, and `Amount_Band`.
 2. **Calculate 10 headline KPIs:** Separated count metrics (`0.167%` fraud rate) from money metrics (`0.233%` fraud value rate) and medians (`9.82` fraud vs `22.00` legitimate).
-3. **Structured SQL pipeline (MySQL 8 + SQLite verification):** [`SQL/README.md`](SQL/README.md) documents `01_setup.sql` through `99_run_all.sql` (`raw -> staging -> mart -> WBR/exceptions/pilot/data_health`) alongside the 9 core queries (`SQL/fraud_risk_analysis.sql`). `Python/05_run_sql_pipeline_sqlite.py` runs equivalent checks locally in SQLite and writes `Data/load_reconciliation.csv`.
+3. **Structured SQL pipeline (MySQL 8 syntax; logic tested locally in SQLite; not executed on a MySQL 8 server):** [`SQL/README.md`](SQL/README.md) documents `01_setup.sql` through `99_run_all.sql` (`raw -> staging -> mart -> WBR/exceptions/pilot/data_health`) alongside the 9 core queries (`SQL/fraud_risk_analysis.sql`). `Python/05_run_sql_pipeline_sqlite.py` runs equivalent checks locally in SQLite and writes `Data/load_reconciliation.csv`.
 4. **Validate statistical confidence & threshold trade-offs:** Ran `Python/02_statistical_and_threshold_analysis.py` (full test tables moved to [`Documentation/statistical_appendix.md`](Documentation/statistical_appendix.md)).
 5. **Translate into decisions & tools:** Built the 3-page Power BI `.pbix`, the formula-driven Excel workbook (`Excel/Fraud_Risk_Workbook.xlsx`), and stakeholder BA documents (`00`–`11`).
 
 | Area | Tools | Used For |
 |---|---|---|
 | **Python** | Pandas, NumPy, Matplotlib, Seaborn (`Credit_Card_Fraud_Risk_Analytics.ipynb`); **SciPy only in** `Python/02_statistical_and_threshold_analysis.py` | Cleaning, EDA, KPIs, impact sizing, statistical checks, `verify_numbers.py` |
-| **SQL** | MySQL 8 (`SQL/00`–`10`, `99_run_all.sql`, `fraud_risk_analysis.sql`); SQLite local runner (`05_run_sql_pipeline_sqlite.py`) | ETL reconciliation, mart joins, WBR, exceptions, pilot scorecard, 9 analytical queries (`Q8` uses `FLOOR`) |
+| **SQL** | MySQL 8 syntax (`SQL/00`–`10`, `99_run_all.sql`, `fraud_risk_analysis.sql`); logic tested locally in SQLite (`05_run_sql_pipeline_sqlite.py`); not executed on a MySQL 8 server | ETL reconciliation, mart joins, WBR, exceptions, pilot scorecard, 9 analytical queries (`Q8` uses `FLOOR`) |
 | **Excel** | `openpyxl` (`Excel/Fraud_Risk_Workbook.xlsx`) | Formula summaries, Review-Cost vs Fraud-Loss Calculator, `WBR_View`, `Exceptions`, `Pilot_Scorecard`, 14 `PASS` checks |
 | **Power BI** | DAX measures (`PowerBI/Credit_Card_Fraud_Risk_Dashboard.pbix`) | 3 existing interactive pages + 3 planned specs (`PAGE_SPEC.md`) |
 

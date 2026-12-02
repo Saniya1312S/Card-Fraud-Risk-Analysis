@@ -1,6 +1,6 @@
 # SQL Data Pipeline — Fraud Radar
 
-Plain-English flow from raw file to weekly monitoring and pilot scorecards (`MySQL 8` syntax; `Python/05_run_sql_pipeline_sqlite.py` runs equivalent checks locally in SQLite and saves outputs to `Data/`).
+Plain-English flow from raw file to weekly monitoring and pilot scorecards (MySQL 8 syntax; logic tested locally in SQLite; not executed on a MySQL 8 server — `Python/05_run_sql_pipeline_sqlite.py` saves outputs to `Data/`).
 
 ```mermaid
 flowchart LR

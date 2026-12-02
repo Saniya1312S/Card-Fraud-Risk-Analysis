@@ -53,7 +53,7 @@
 | **Time to confirm** | `7–16` days (`7` days at Base `40%`, floored at one 7-day weekly cycle). |
 | **Input metric (leading)** | Step-up challenge rate (`%` of `100–500` tx challenged) and challenge pass/completion rate (`>= 90%` target). |
 | **Output metric (lagging)** | Fraud value rate in `100–500` band and legitimate customer checkout abandonment rate. |
-| **How to validate** | A/B test on `100–500` risk-flagged traffic for `7–14` days. Success: net fraud value saved exceeds lost interchange/drop-off; stop rule: customer drop-off on challenged genuine transactions exceeds `3%`. |
+| **How to validate** | A/B test on `100–500` risk-flagged traffic for `7–14` days. Success: net fraud value protected exceeds lost interchange/drop-off; stop rule: customer drop-off on challenged genuine transactions exceeds `3%`. |
 | **Main risk** | Genuine cardholders abandon purchases if step-up triggers too often; mitigate by monitoring pass rates daily and tightening trigger score. |
 
 ---

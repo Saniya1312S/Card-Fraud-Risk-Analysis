@@ -351,8 +351,8 @@ def main():
     assumptions = [
         ("Selected Impact Scenario", "Base", "@", "Select Low / Base / High from dropdown", "Scenario_Choice"),
         ("Daily Transaction Volume (tx/day)", 141863, "#,##0", "Assumption: dataset volume (283,726) divided by its 2-day span; replace with real daily volume", "Assumed_Daily_Tx_Vol"),
-        ("Cost per Manual Review (currency/review)", 5.00, "#,##0.00", "Assumption, replace with bank's real analyst cost per alert", "Assumed_Review_Cost"),
-        ("Recoverable Fraud Share on Catch (%)", 0.40, "0%", "Assumption, replace with bank's real catch/recovery rate", "Assumed_Recovery_Share"),
+        ("Cost per Manual Review (amount units/review)", 5.00, "#,##0.00", "Assumption, replace with real analyst cost per alert", "Assumed_Review_Cost"),
+        ("Post-Catch Recoverable Share (%)", 0.40, "0%", "Share of flagged fraud recovered after alert (separate from 20%/40%/60% catch-rate scenarios)", "Assumed_Post_Catch_Recovery"),
     ]
     for idx, (lbl, val, num_fmt, note, nr_name) in enumerate(assumptions):
         r = 5 + idx
@@ -393,7 +393,7 @@ def main():
         ws_imp.cell(r, 4, f"=Analysis!E{ar}").number_format = "0.0%"
         # Daily fraud value at assumed volume scales proportionally to dataset fraud value rate (Analysis!G11/Analysis!I11 * avg tx amt * daily vol)
         ws_imp.cell(r, 5, f"=D{r}*(Analysis!G$11/Analysis!B$11)*Assumed_Daily_Tx_Vol").number_format = "#,##0.00"
-        ws_imp.cell(r, 6, f"=E{r}*Assumed_Recovery_Share").number_format = "#,##0.00"
+        ws_imp.cell(r, 6, f"=E{r}*Assumed_Post_Catch_Recovery").number_format = "#,##0.00"
         ws_imp.cell(r, 7, f"=C{r}*Assumed_Review_Cost").number_format = "#,##0.00"
         ws_imp.cell(r, 8, f"=F{r}-G{r}").number_format = "#,##0.00"
         ws_imp.cell(r, 9, f'=IF(H{r}=MAX($H$12:$H$16),"BEST NET BENEFIT","")').alignment = Alignment(horizontal="center")
