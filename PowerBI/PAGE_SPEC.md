@@ -10,7 +10,7 @@ Documents the **3 existing pages** inside `PowerBI/Credit_Card_Fraud_Risk_Dashbo
 |---|---|---|---|---|---|
 | **1. Overview** | Executive fraud exposure at a glance | 5 KPI cards (`Total Transactions`, `Fraud Transactions`, `Fraud Rate %`, `Fraud Transaction`, `Fraud Value Rate %`), Donut (`Fraud vs Legitimate Transactions`), Column chart (`Fraud Rate by Transaction Amount`), Title textbox | `Amount_Band`, `Time_Period` | How often does fraud happen, how much money is lost, and which band has the highest rate? | R1, R6 |
 | **2. Fraud Analysis** | Time, concentration, and skew dive-deep | Line chart (`Fraud Rate by Elapsed Time`), Clustered column (`Fraud Frequency vs Financial Impact`, `Transaction Amount Distribution`), Table (`TOP 10 FRAUDULENT TRANSACTIONS`), Note textbox | `Amount_Band`, `Time_Period` | Do fraud cases and fraud money sit in the same bands, and does fraud spike in quiet elapsed periods? | R1, R2, R3, R4 |
-| **3. IR (rename to Insights & Risk Recommendations)** | Decision summary for leadership | 3 textboxes summarizing key findings and 5 headline recommendations | None | What actions should the fraud team take next? | R1–R7 |
+| **3. IR (rename to Insights & Risk Recommendations)** | Decision summary for leadership | 3 textboxes summarising key findings and 5 headline recommendations | None | What actions should the fraud team take next? | R1–R7 |
 
 ---
 

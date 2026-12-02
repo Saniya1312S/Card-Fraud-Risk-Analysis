@@ -71,7 +71,7 @@
 ## 4. Resume Bullets & Honest Limitation
 
 - **Resume bullets:**
-  - Analyzed `283,726` card transactions (`473` frauds) in Python, MySQL 8, Excel, and Power BI, showing `500+` transactions carry `52.4%` of fraud value (`30,682.65`) while `0 to 10` holds `50.3%` of cases (`238`) including `22.2%` at `1.00`.
+  - Analysed `283,726` card transactions (`473` frauds) in Python, MySQL 8, Excel, and Power BI, showing `500+` transactions carry `52.4%` of fraud value (`30,682.65`) while `0 to 10` holds `50.3%` of cases (`238`) including `22.2%` at `1.00`.
   - Built a SQL ETL/WBR/exception pipeline (`10` scripts) and an Excel Review-Cost vs Fraud-Loss Threshold Calculator, estimating that non-overlapping tiered controls (`500+` queue, `100–500` step-up, `0–10` velocity) could protect `20,874` (`35.6%` of baseline fraud value) under a `40%` catch assumption.
   - Designed a `10`-day 50/50 holdout `Pilot_Scorecard` and `14`-test Excel reconciliation suite (`33/33` `verify_numbers.py` checks passing) separating leading input controls (`reviews/fraud`, `step-up pass rate`) from output risk KPIs.
 - **Honest limitation:** This is a public `2`-day Kaggle dataset (`V1`–`V28` anonymised PCA features) with no real clock time, card ID, merchant, or analyst cost fields, and no live pilot has been run yet; all financial and duration figures in `Impact_Calculator` are labelled estimates based on editable assumptions.
