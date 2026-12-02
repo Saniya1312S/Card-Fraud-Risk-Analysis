@@ -8,7 +8,7 @@
 
 ## 1. 60-Second Spoken Pitch
 
-> In card payments, blanket manual review wastes analyst hours because fraud is rare (`0.167%`) while overall accuracy (`99.83%`) hides `58,591.39` in losses. I analyzed `283,726` cleaned public Kaggle transactions (`473` fraud cases) over about two days using Python, MySQL 8 SQL tested locally in SQLite, Excel, and Power BI. Two findings drive the plan: half of all fraud cases (`238`) are tiny payments of `10` or less (`0.8%` of fraud money, with `105` at exact `1.00`), while `52.4%` of fraud money (`30,682.65`) sits above `500` in just `3.2%` of traffic (`9,109` payments). I recommend reviewing `500+` payments in risk order (`R1`), adding a verification check for `100 to 500` (`R2`), and automating rules for `0 to 10` (`R3`). Stopping `40%` across these separate bands could protect an estimated `20,874` amount units (`35.6%`) over two days. We would confirm this in a `10`-day `50/50` holdout pilot.
+> In card payments, blanket manual review wastes analyst hours because fraud is rare (`0.167%`) while overall accuracy (`99.83%`) hides `58,591.39` in losses. I analysed `283,726` cleaned public Kaggle transactions (`473` fraud cases) over about two days using Python, MySQL 8 SQL tested locally in SQLite, Excel, and Power BI. Two findings drive the plan: half of all fraud cases (`238`) are tiny payments of `10` or less (`0.8%` of fraud money, with `105` at exact `1.00`), while `52.4%` of fraud money (`30,682.65`) sits above `500` in just `3.2%` of traffic (`9,109` payments). I recommend reviewing `500+` payments in risk order (`R1`), adding a verification check for `100 to 500` (`R2`), and automating rules for `0 to 10` (`R3`). Stopping `40%` across these separate bands could protect an estimated `20,874` amount units (`35.6%`) over two days. We would confirm this in a `10`-day `50/50` holdout pilot.
 
 ---
 
@@ -71,7 +71,7 @@
 ## 4. Resume Bullets & Honest Limitation
 
 - **Resume bullets:**
-  - Analyzed `283,726` card transactions (`473` frauds) in Python, MySQL 8, Excel, and Power BI, showing `500+` transactions carry `52.4%` of fraud value (`30,682.65`) while `0 to 10` holds `50.3%` of cases (`238`) including `22.2%` at `1.00`.
+  - Analysed `283,726` card transactions (`473` frauds) in Python, MySQL 8, Excel, and Power BI, showing `500+` transactions carry `52.4%` of fraud value (`30,682.65`) while `0 to 10` holds `50.3%` of cases (`238`) including `22.2%` at `1.00`.
   - Built a SQL ETL/WBR/exception pipeline (`10` scripts) and an Excel Review-Cost vs Fraud-Loss Threshold Calculator, estimating that non-overlapping tiered controls (`500+` queue, `100–500` step-up, `0–10` velocity) could protect `20,874` (`35.6%` of baseline fraud value) under a `40%` catch assumption.
   - Designed a `10`-day 50/50 holdout `Pilot_Scorecard` and `14`-test Excel reconciliation suite (`33/33` `verify_numbers.py` checks passing) separating leading input controls (`reviews/fraud`, `step-up pass rate`) from output risk KPIs.
 - **Honest limitation:** This is a public `2`-day Kaggle dataset (`V1`–`V28` anonymised PCA features) with no real clock time, card ID, merchant, or analyst cost fields, and no live pilot has been run yet; all financial and duration figures in `Impact_Calculator` are labelled estimates based on editable assumptions.
