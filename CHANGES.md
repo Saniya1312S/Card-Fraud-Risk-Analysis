@@ -66,3 +66,8 @@
 - Removed chi-square, Cramer's V, Mann-Whitney, Spearman, and p-value tests from Python (`02_statistical_and_threshold_analysis.py`), docs, and `interview_kit.md`; kept **95% Wilson confidence range** with a 1-page Method Card in `Documentation/statistical_appendix.md`.
 - Added `Start_Here` sheet and 4-group tab colours to `Excel/Fraud_Risk_Workbook.xlsx` via Excel COM (`18` sheets, `0` formula errors, `14/14 PASS`).
 - **Manual PDF/DOCX note:** `Documentation/Credit_Card_Fraud_Project_Report.*` were left untouched and need manual re-export if updated to the new title and kept statistical method.
+
+## Manual: re-export
+- `Images/dashboard_page1.png`: Outdated page layout (shows three Page 2 charts), active slicers (`0 to 10`, `0 to 6 hrs`), `"284K"` instead of `"283,726"`, `"Fraud Transaction"` instead of `"Fraud Transaction Value"`, and truncated donut/axis labels. Clear both slicers in Power BI Desktop, apply `PowerBI/BUILD_CHECKLIST.md`, and re-export.
+- `Images/dashboard_page2.png`: Active slicers (`0 to 10`, `0 to 6 hrs`) and overlapping `"30 to 26 hrs"` / `"12 to 48 hrs"` text in the Top 10 table. Clear both slicers and re-export.
+- `Documentation/Credit_Card_Fraud_Project_Report.*` (DOCX/PDF): Re-export with the updated project title `"Fraud Radar: Pilot-Ready Risk Monitoring and Review-Cost Optimisation"` and without removed statistical tests.
