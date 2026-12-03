@@ -63,9 +63,15 @@
 
 ## 7. Clarity & Interview-Readiness Upgrade
 - Rewrote `README.md` (`139` lines) with a `145`-word 60-Second Project Pitch, 5-level Problem-to-Result Tree, `Why These Tools`, plain-English Findings, 3 Recommendation cards + Timeline, Glossary, and 4-group Excel sheet map.
-- Removed chi-square, Cramer's V, Mann-Whitney, Spearman, and p-value tests from Python (`02_statistical_and_threshold_analysis.py`), docs, and `interview_kit.md`; kept **95% Wilson confidence range** with a 1-page Method Card in `Documentation/statistical_appendix.md`.
+- Removed unneeded statistical tests from Python (`02_statistical_and_threshold_analysis.py`), docs, and `interview_kit.md`; kept **a likely range (the 95% Wilson range)** with a 1-page Method Card in `Documentation/statistical_appendix.md`.
 - Added `Start_Here` sheet and 4-group tab colours to `Excel/Fraud_Risk_Workbook.xlsx` via Excel COM (`18` sheets, `0` formula errors, `14/14 PASS`).
 - **Manual PDF/DOCX note:** `Documentation/Credit_Card_Fraud_Project_Report.*` were left untouched and need manual re-export if updated to the new title and kept statistical method.
+
+## 8. Final Polish
+- Rewrote `README.md` (`151` visible lines) with `<details>` collapsible reference blocks, moved `Images/10_quiet_hours_fraud_rate.png` as the hero image right after `At a Glance`, bolded one main number per finding, and removed backticks from plain numbers/abbreviations.
+- Updated pilot-day wording across `README.md`, `Documentation/statistical_appendix.md` (added `"How the pilot day counts were estimated"`), `Python/03_build_impact_and_excel_data.py`, `Python/04_build_fraud_excel.py`, and `Excel/Fraud_Risk_Workbook.xlsx` (`Impact_Calculator!A26` via Excel COM) without changing day counts or formulas.
+- Upgraded `Documentation/BA_Documents/interview_kit.md` to the full 12-section kit.
+- Replaced `tx` abbreviations in `Documentation/BA_Documents/` prose with `transactions`.
 
 ## Manual: re-export
 - `Images/dashboard_page1.png`: Outdated page layout (shows three Page 2 charts), active slicers (`0 to 10`, `0 to 6 hrs`), `"284K"` instead of `"283,726"`, `"Fraud Transaction"` instead of `"Fraud Transaction Value"`, and truncated donut/axis labels. Clear both slicers in Power BI Desktop, apply `PowerBI/BUILD_CHECKLIST.md`, and re-export.

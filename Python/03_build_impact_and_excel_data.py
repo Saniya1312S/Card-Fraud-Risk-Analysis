@@ -18,7 +18,7 @@ STAT_DIR = os.path.join(DATA_DIR, "stat_results")
 
 
 def two_proportion_days(p1, stop_share, daily_band_tx, z_alpha=1.96, z_beta=0.84):
-    """Estimate total days needed for a 50/50 holdout pilot (80% power, 95% confidence, min 7-day cycle)."""
+    """Planning estimate of pilot days; depends on the assumed daily volume (min 7-day cycle)."""
     p2 = p1 * (1.0 - stop_share)
     if p1 <= 0 or stop_share <= 0 or daily_band_tx <= 0:
         return None

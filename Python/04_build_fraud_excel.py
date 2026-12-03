@@ -463,7 +463,7 @@ def main():
         ws_imp.cell(24, c_i).fill = FILL_KPI
         ws_imp.cell(24, c_i).border = BORDER_BOX
 
-    ws_imp.cell(26, 1, "Pilot formula: 50/50 holdout, 80% power (Zb=0.84), 95% confidence (Za=1.96), minimum 7-day cycle to cover weekday/weekend traffic.").font = F_SUB
+    ws_imp.cell(26, 1, "Pilot note: 50/50 holdout, minimum 7-day cycle to cover weekday/weekend traffic. Day counts are planning estimates based on an assumed 141,863 transactions per day (dataset volume divided by its 2-day span); replace with the real daily volume.").font = F_SUB
     ws_imp.freeze_panes = "A4"
 
     # ---------------- 2. Executive_Dashboard ----------------
