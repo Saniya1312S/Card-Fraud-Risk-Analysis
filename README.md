@@ -8,7 +8,7 @@
 
 ## 1. 60-Second Project Pitch
 
-> In card payments, blanket manual review wastes analyst hours because fraud is rare (0.167%) while overall accuracy (99.83%) hides 58,591.39 in losses. I analysed 283,726 cleaned public Kaggle transactions (473 fraud cases) over about two days using Python, MySQL 8 SQL tested locally in SQLite, Excel, and Power BI. Two findings drive the plan: half of all fraud cases (238) are tiny payments of 10 or less (0.8% of fraud money, with 105 at exact 1.00), while 52.4% of fraud money (30,682.65) sits above 500 in just 3.2% of traffic (9,109 payments). I recommend reviewing 500+ payments in risk order (R1), adding a verification check for 100 to 500 (R2), and automating rules for 0 to 10 (R3). Stopping 40% across these separate bands could protect an estimated 20,874 amount units (35.6%) over two days. We would confirm this in a 10-day 50/50 holdout pilot.
+> In card payments, checking every high-value alert wastes analyst hours because fraud is rare while headline accuracy hides real losses. I analysed 283,726 cleaned public Kaggle transactions spanning about two days using Python, structured queries, Excel, and Power BI. Two findings drive the plan. Half of all fraud cases are tiny payments worth under one percent of total fraud money, often clustering at exact small amounts. Meanwhile, 52.4% of all fraud money sits above 500 in just three percent of traffic. I recommend reviewing payments above five hundred in risk order, adding customer verification for mid-sized payments, and automating rules for tiny repeated charges. Stopping 40% across these separate tiers could protect an estimated 20,874 amount units over two days. We would confirm this in a ten-day split holdout test while monitoring genuine customer drop-off.
 
 ## 2. At a Glance
 
@@ -29,8 +29,8 @@ Card issuers lose money on approved fraud, yet blocking or reviewing broadly fru
 |---|---|---|
 | Fraud Operations Manager | Where to set manual review cutoffs | `Excel/Fraud_Risk_Workbook.xlsx` (`Impact_Calculator`) |
 | Head of Risk | How to lower fraud value rate without blind blocks | `00_executive_narrative.md`, `WBR_View`, `Exceptions` |
-| Card Product Manager | How to verify 100–500 payments with low friction | `R2` card, `pilot_data_plan.md` |
-| Data Engineering & Risk Analytics | Which missing fields block velocity & clock rules | `11_metric_catalogue_and_roadmap.md` (`R5`–`R7`) |
+| Card Product Manager | How to verify 100–500 payments with low friction | `08_recommendation_impact_plan.md`, `pilot_data_plan.md` |
+| Data Engineering & Risk Analytics | Which missing fields block velocity & clock rules | `11_metric_catalogue_and_roadmap.md` |
 
 ## 4. Problem-to-Result Tree
 
@@ -50,46 +50,88 @@ flowchart LR
     A3 --> R3["Expected Result (est.): 2,897 protected after real timestamps (7d / 13d)"]
 ```
 
-*How to read this diagram: Follow left-to-right from the overall fraud problem through its causes, dataset evidence, actions, and estimated 2-day Base results.*
-*Estimates are projections from this dataset and stated assumptions, not real results.*
+*How to read this diagram: Follow left-to-right from the overall fraud problem through its causes, dataset evidence, actions, and estimated 2-day Base results. Estimates are projections from this dataset and stated assumptions, not real results.*
 
 ## 5. Data and Cleaning
 
-- **Source & size:** ULB Credit Card Fraud dataset (Kaggle, Sept 2013): 284,807 raw rows -> 283,726 cleaned rows after removing 1,081 exact 31-column duplicates (`19` frauds) with zero nulls and zero negative amounts.
-- **Key fields:** `Time` (elapsed seconds from first transaction, 0 to 172,792, NOT clock time), `Amount` (transaction amount, no currency unit stated), `Class` (1 = fraud, 0 = genuine), `V1`–`V28` (anonymised PCA features), `Amount_Band` (right-closed tiers: 0–10, 10–50, 50–100, 100–500, 500+), `Time_Period` (6-hour elapsed blocks), `Elapsed_Hour` (0–47), `Transaction_Type` (Fraud vs Legitimate).
+- **Source & size:** ULB Credit Card Fraud dataset (Kaggle, Sept 2013): 284,807 raw rows -> 283,726 cleaned rows after removing 1,081 exact 31-column duplicates (19 frauds) with zero nulls and zero negative amounts.
+- **Key fields:** `Time` (elapsed seconds from first transaction, 0 to 172,792, NOT clock time), `Amount` (transaction amount, no currency unit stated), `Class` (1 = fraud, 0 = genuine), `V1`–`V28` (anonymised Principal Component Analysis features), `Amount_Band` (right-closed tiers: 0–10, 10–50, 50–100, 100–500, 500+), `Time_Period` (6-hour elapsed blocks), `Elapsed_Hour` (0–47), `Transaction_Type` (Fraud vs Legitimate).
 
 ## 6. Why These Tools
 
 | Tool | What I Used It For | Why This Tool (with Data Size) | What It Cannot Do Here |
 |---|---|---|---|
 | **Python** | Cleaning, deduplication, threshold & Wilson checks | Repeatable audit on 283,726 rows in seconds | Interactive manager filtering |
-| **SQL** | Star-mart joins, window WBR (`LAG`), `Q6` thresholds | Mirrors warehouse ETL (`MySQL 8` syntax tested in SQLite) | Not run on a live MySQL 8 server |
-| **Excel** | `Fraud_Risk_Workbook.xlsx` Threshold Calculator & WBR | 283k rows with formulas slow Excel, so Excel holds aggregated tables | Live drill-down on raw rows |
+| **SQL** | Star-mart joins, Weekly Business Review (`LAG`), Q6 thresholds | Mirrors warehouse extract-transform-load (MySQL 8 syntax tested in SQLite) | Not run on a live MySQL 8 server |
+| **Excel** | `Fraud_Risk_Workbook.xlsx` Threshold Calculator & Weekly Business Review | Excel can hold at most 1,048,576 rows per sheet. 283,726 rows fit, but formulas and PivotTables on that many rows are slow, so Excel holds summary tables (amount bands, thresholds) and runs the what-if calculator. | Live drill-down on raw rows |
 | **Power BI** | 3-page `.pbix` dashboard on `Data/fraud_cleaned.csv` | Interactive slicers for managers who do not open notebooks | Pages 4–6 (`PAGE_SPEC.md`) not built yet |
 
 *Why no machine-learning model:* The business question was where to draw the manual review line and how to pilot it; anonymised `V1`–`V28` features without card ID or merchant limit business explainability (noted as a next step).
 
 ## 7. Key Findings
 
-- **Finding 1: High-value payments hold half of all fraud money.** What we found: The 500+ band holds 52.4% of fraud value (30,682.65 across 34 frauds) in 3.2% of traffic (9,109 payments, 0.373% rate). Why it matters: Blanket reviewing every 500+ payment takes 268 checks per fraud found. What to do: R1: Review 500+ payments in risk order. How sure: High, 34 cases and a 2.3x rate gap over all other payments.
-- **Finding 2: Half of fraud cases are tiny payments worth under 1% of fraud money.** What we found: The 0 to 10 band holds 50.3% of fraud cases (238) for 0.8% of value (449.31), with 105 cases (22.2%) at exact 1.00 and 27 at 99.99 (8.18% rate). Why it matters: Manual review costs more than the loss prevented here. What to do: R3: Automated velocity rules for 0 to 10 and 99.99. How sure: High on counts (238 cases); Medium on card-testing cause because card ID is absent.
-- **Finding 3: Blocking everything above 100 disturbs 1 in 5 genuine payments.** What we found: Payments above 100 hold 88.3% of fraud value (51,734.93) in 19.9% of traffic (56,399 payments), with 21,052.28 in 100 to 500. Why it matters: Hard blocks above 100 hurt too many genuine shoppers. What to do: R2: Step-up verification (like an OTP) for 100 to 500. How sure: High (125 of 473 frauds).
-- **Finding 4: Fraud stays steady when genuine traffic drops.** What we found: The 8 quietest elapsed hours hold 20.9% of fraud (99 cases) in 4.2% of traffic (0.826% vs 0.138%). Why it matters: Off-peak windows offer focused verification once real timestamps exist. What to do: R4 & R7: Capture real clock timestamps, then tighten off-peak step-up. How sure: Medium, because `Time` is elapsed seconds, not clock time.
-- **Finding 5: Overall accuracy (99.83%) hides losses.** What we found: Saying "every payment is legitimate" scores 99.83% accuracy while missing 58,591.39 in losses, and mean fraud (123.87) hides the typical fraud (median 9.82 vs 22.00 legitimate). What to do: Track fraud rate, fraud value rate, and 500+ share weekly (`WBR_View`). How sure: High (reconciled across Python, SQL, Excel).
-- **More findings:** Top 5 individual frauds total 8,232.20 (14.1% of value; max 2,125.87); 6-hour elapsed rates range from 0.076% (27 cases) to 0.520% (60 cases).
+**Finding 1: High-value payments hold half of all fraud money.**
+- What we found: The 500+ band holds 52.4% of fraud value (30,682.65 across 34 frauds) in 3.2% of traffic (9,109 payments, 0.373% rate).
+- Why it matters: Blanket reviewing every 500+ payment takes 268 checks per fraud found.
+- What to do: R1: Review 500+ payments in risk order.
+- How sure: High, 34 cases and a 2.3x rate gap over all other payments.
+
+**Finding 2: Half of fraud cases are tiny payments worth under 1% of fraud money.**
+- What we found: The 0 to 10 band holds 50.3% of fraud cases (238) for 0.8% of value (449.31), with 105 cases (22.2%) at exact 1.00 and 27 at 99.99 (8.18% rate).
+- Why it matters: Manual review costs more than the loss prevented here.
+- What to do: R3: Automated velocity rules for 0 to 10 and 99.99.
+- How sure: High on counts (238 cases); Medium on card-testing cause because card ID is absent.
+
+**Finding 3: Blocking everything above 100 disturbs 1 in 5 genuine payments.**
+- What we found: Payments above 100 hold 88.3% of fraud value (51,734.93) in 19.9% of traffic (56,399 payments), with 21,052.28 in 100 to 500.
+- Why it matters: Hard blocks above 100 hurt too many genuine shoppers.
+- What to do: R2: One-time passcode (OTP) step-up verification for 100 to 500.
+- How sure: High (125 of 473 frauds).
+
+**Finding 4: Fraud stays steady when genuine traffic drops.**
+- What we found: The 8 quietest elapsed hours hold 20.9% of fraud (99 cases) in 4.2% of traffic (0.826% vs 0.138%).
+- Why it matters: Off-peak windows offer focused verification once real timestamps exist.
+- What to do: R4 & R7: Capture real clock timestamps, then tighten off-peak step-up.
+- How sure: Medium, because `Time` is elapsed seconds, not clock time.
+
+**Finding 5: Overall accuracy (99.83%) hides losses.**
+- What we found: Saying every payment is legitimate scores 99.83% accuracy while missing 58,591.39 in losses, and mean fraud (123.87) hides the typical fraud (median 9.82 vs 22.00 legitimate).
+- Why it matters: Teams cannot manage risk using accuracy or mean alone.
+- What to do: Track fraud rate, fraud value rate, and 500+ share weekly (`WBR_View`).
+- How sure: High (reconciled across Python, SQL, and Excel).
+
+*More findings:* Top 5 individual frauds total 8,232.20 (14.1% of value; max 2,125.87); 6-hour elapsed rates range from 0.076% (27 cases) to 0.520% (60 cases).
 
 ## 8. Recommendations and What Happens If We Follow Them
 
-*First sign* means early directional difference in pilot data; *confirmed* means enough traffic to judge the rule over a full 7-day+ weekly cycle. Because R1 (>500), R2 (100–500), and R3 (0–10) use separate amount bands (50–100 and 10–50 excluded), their estimates may be added (`10,436.85 / 20,873.69 / 31,310.55` combined, estimate). Full cards live in [`Documentation/BA_Documents/08_recommendation_impact_plan.md`](Documentation/BA_Documents/08_recommendation_impact_plan.md).
+*First sign* means early directional difference in pilot data; *confirmed* means enough traffic to judge the rule over a full 7-day+ weekly cycle. Because R1 (>500), R2 (100–500), and R3 (0–10) use separate amount bands (50–100 and 10–50 excluded), their estimates may be added (10,436.85 / 20,873.69 / 31,310.55 combined, estimate). Full cards live in [`Documentation/BA_Documents/08_recommendation_impact_plan.md`](Documentation/BA_Documents/08_recommendation_impact_plan.md).
 
-- **R1: Review 500+ payments in risk order.** What to do: Fraud Operations Manager prioritises 500+ alerts by risk score instead of blanket review. Why: 30,682.65 fraud value across 34 frauds (268 checks/fraud). If we follow it, we expect (estimate): 6,136.53 (10.5%) / 12,273.06 (20.9%) / 18,409.59 (31.4%) protected over 2 days (`30,682.65 x 20/40/60%` stopped). First change after: 4–21 days (`5`d Base) from pilot volume. Sure after: 7–42 days (`10`d Base). How we will check: 50/50 holdout watching reviews per fraud (<=150 target).
-- **R2: Add step-up verification for 100 to 500.** What to do: Card Product & Risk add OTP step-up for risk-flagged 100–500 traffic. Why: 21,052.28 fraud value across 91 frauds. If we follow it, we expect (estimate): 4,210.46 (7.2%) / 8,420.91 (14.4%) / 12,631.37 (21.6%) protected (`21,052.28 x 20/40/60%` stopped). First change after: 4–8 days (`4`d Base). Sure after: 7–16 days (`7`d Base). How we will check: 50/50 holdout watching step-up pass rate (>=90%) and genuine drop-off (<3% stop rule).
-- **R3: Automate velocity rules for 0 to 10 and 99.99.** What to do: Fraud Operations Manager deploys repeat-burst velocity rules. Why: 238 frauds in 0–10 (449.31) plus 27 at 99.99. If we follow it, we expect (estimate): 89.86 / 179.72 / 269.59 protected (`47.6 / 95.2 / 142.8` cases stopped at `20/40/60%` of `449.31`). First change after: 4 days. Sure after: 7 days (minimum 1-week cycle). How we will check: Repeat-burst block rate vs 0–10 fraud count.
-- **Enablers and later steps:** R4 off-peak step-up after logging real timestamps (`1,448 / 2,897 / 4,345` est.); R5 model rules on raw attributes; R6 weekly WBR (`WBR_View`); R7 capture clock time, card ID, merchant, and review cost.
+**R1: Review 500+ payments in risk order.**
+- What to do: Fraud Operations Manager prioritises 500+ alerts by risk score instead of blanket review.
+- Why: 30,682.65 fraud value across 34 frauds (268 checks per fraud).
+- If we follow it, we expect (estimate): 6,136.53 (10.5%) / 12,273.06 (20.9%) / 18,409.59 (31.4%) protected over 2 days (30,682.65 x 20/40/60% stopped).
+- First sign after: 4–21 days (5d Base) from pilot volume. We can be sure after: 7–42 days (10d Base).
+- How we will check: 50/50 holdout watching reviews per fraud (<=150 target).
+
+**R2: Add step-up verification for 100 to 500.**
+- What to do: Card Product & Risk add one-time passcode step-up for risk-flagged 100–500 traffic.
+- Why: 21,052.28 fraud value across 91 frauds.
+- If we follow it, we expect (estimate): 4,210.46 (7.2%) / 8,420.91 (14.4%) / 12,631.37 (21.6%) protected (21,052.28 x 20/40/60% stopped).
+- First sign after: 4–8 days (4d Base). We can be sure after: 7–16 days (7d Base).
+- How we will check: 50/50 holdout watching step-up pass rate (>=90%) and genuine drop-off (<3% stop rule).
+
+**R3: Automate velocity rules for 0 to 10 and 99.99.**
+- What to do: Fraud Operations Manager deploys repeat-burst velocity rules.
+- Why: 238 frauds in 0–10 (449.31) plus 27 at 99.99.
+- If we follow it, we expect (estimate): 89.86 / 179.72 / 269.59 protected (47.6 / 95.2 / 142.8 cases stopped at 20/40/60% of 449.31).
+- First sign after: 4 days. We can be sure after: 7 days (minimum 1-week cycle).
+- How we will check: Repeat-burst block rate vs 0–10 fraud count.
+
+*Enablers and later steps:* R4 off-peak step-up after logging real timestamps (1,448 / 2,897 / 4,345 est.); R5 model rules on raw attributes; R6 Weekly Business Review (`WBR_View`); R7 capture clock time, card ID, merchant, and review cost.
 
 ```mermaid
 timeline
-    title Fraud Pilot Validation Timeline (Base 40% Scenario, 141,863 tx/day assumption)
+    title Fraud Pilot Validation Timeline (Base 40% Scenario, 141,863 transactions per day assumption)
     Day 0 : Launch 50/50 holdout pilot
     Day 4-5 : First sign on R1, R2, R3
     Day 7-10 : Confirmed for R1, R2, R3 (1+ full week)
@@ -98,18 +140,18 @@ timeline
 
 ## 9. Statistics Used
 
-This repo keeps **one** statistical method: the **95% Wilson confidence range** for small groups (Findings 1 and 4; full worked example in [`Documentation/statistical_appendix.md`](Documentation/statistical_appendix.md)).
+This repo keeps one statistical method: the **95% Wilson confidence range** for small groups (Findings 1 and 4; full worked example in [`Documentation/statistical_appendix.md`](Documentation/statistical_appendix.md)).
 
 ## 10. Dashboards and Images
 
-- **Built status:** Power BI (`PowerBI/Credit_Card_Fraud_Risk_Dashboard.pbix`: 3 built pages — Overview, Fraud Analysis, IR; 3 planned pages in `PowerBI/PAGE_SPEC.md`); Excel (`Excel/Fraud_Risk_Workbook.xlsx`: 18 sheets including `Start_Here`, 4 charts, `14/14` Checks `PASS`, no PivotTables). Open `Start_Here` first, then adjust blue inputs on `Impact_Calculator`.
+- **Built status:** Power BI (`PowerBI/Credit_Card_Fraud_Risk_Dashboard.pbix`: 3 built pages — Overview, Fraud Analysis, IR; 3 planned pages in `PowerBI/PAGE_SPEC.md`); Excel (`Excel/Fraud_Risk_Workbook.xlsx`: 18 sheets including `Start_Here`, 4 charts, 14/14 Checks PASS, no PivotTables). Open `Start_Here` first, then adjust blue inputs on `Impact_Calculator`.
 
 | Group | Sheets in `Excel/Fraud_Risk_Workbook.xlsx` |
 |---|---|
 | **Read first** | `Start_Here`, `README_Guide`, `Executive_Dashboard`, `Insights` |
 | **Analysis** | `Analysis` |
-| **Decision tools** | `Impact_Calculator` (blue assumptions + `Low/Base/High` dropdown), `WBR_View`, `Exceptions`, `Pilot_Scorecard` |
-| **Data and checks** | `Checks` (`14/14 PASS`), `Data_Notes`, `Data_KPIs`, `Data_Amount_Band`, `Data_Time_Period`, `Data_Thresholds`, `Data_Exact_Amounts`, `Data_Quiet_Hours`, `Data_Tx_Type` |
+| **Decision tools** | `Impact_Calculator` (blue assumptions + Low/Base/High dropdown), `WBR_View`, `Exceptions`, `Pilot_Scorecard` |
+| **Data and checks** | `Checks` (14/14 PASS), `Data_Notes`, `Data_KPIs`, `Data_Amount_Band`, `Data_Time_Period`, `Data_Thresholds`, `Data_Exact_Amounts`, `Data_Quiet_Hours`, `Data_Tx_Type` |
 
 ![Power BI fraud risk dashboard showing five headline KPIs, amount-band fraud rates, elapsed-time spikes, and active slicers](Images/dashboard_page1.png)
 
@@ -129,11 +171,11 @@ This repo keeps **one** statistical method: the **95% Wilson confidence range** 
 
 ## 11. Limitations, Assumptions, and What I Would Do Next
 
-- **Limitations & key assumptions:** 2-day span only (141,863 tx/day assumption = `283,726 / 2`); no clock timestamps, card ID, merchant, or review cost (5.00/review and 40% post-catch recovery are editable assumptions).
-- **What I would do next:** (1) Re-export Power BI screenshots with both slicers cleared; (2) ingest real timestamps, card IDs, and review costs (`R7`); (3) run the 10-day 50/50 holdout pilot.
+- **Limitations & key assumptions:** 2-day span only (141,863 transactions per day assumption = 283,726 / 2); no clock timestamps, card ID, merchant, or review cost (5.00 per review and 40% post-catch recovery are editable assumptions).
+- **What I would do next:** (1) Re-export Power BI screenshots with both slicers cleared; (2) ingest real timestamps, card IDs, and review costs (R7); (3) run the 10-day 50/50 holdout pilot.
 
 ## 12. Repo Map, How to Reproduce, and Glossary
 
 - **Structure:** `Data/` (`fraud_cleaned.csv`, `sql_results/`, `stat_results/`) | `SQL/` (`00`–`10`, `99_run_all.sql`, `fraud_risk_analysis.sql`, `README.md`) | `Python/` (`02`–`05`, `verify_numbers.py`, `.ipynb`) | `Excel/` (`Fraud_Risk_Workbook.xlsx`) | `PowerBI/` (`.pbix`, specs) | `Documentation/` (`00`–`11`, `dive_deep_log.md`, `pilot_data_plan.md`, `statistical_appendix.md`, `interview_kit.md`).
-- **Reproduce:** `pip install -r requirements.txt` -> `python Python/05_run_sql_pipeline_sqlite.py` -> `python Python/verify_numbers.py` (`44/44 PASS`).
-- **Glossary:** **PCA** (anonymised numeric components `V1`–`V28`); **OTP** (one-time passcode customer check); **WBR** (Weekly Business Review); **Wilson range** (confidence band safe for small fraud counts); **Holdout pilot** (50/50 test vs control split); **Amount units** (transaction value without currency symbol).
+- **Reproduce:** `pip install -r requirements.txt` -> `python Python/05_run_sql_pipeline_sqlite.py` -> `python Python/verify_numbers.py` (44/44 PASS).
+- **Glossary:** **PCA** (Principal Component Analysis, anonymised numeric features `V1`–`V28`); **OTP** (one-time passcode customer check); **WBR** (Weekly Business Review); **Wilson range** (confidence band safe for small fraud counts); **Holdout pilot** (50/50 test vs control split); **Amount units** (transaction value without currency symbol); **SQL** (Structured Query Language).
