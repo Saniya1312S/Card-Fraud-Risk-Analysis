@@ -10,10 +10,10 @@
 
 | ID | Recommendation & Owner | Baseline (2-day data) | Low / Base / High Estimate (2-day) | First Signal | Confirm |
 |---|---|---|---|---|---|
-| **R1** | Risk-ranked priority queue for `500+` transactions (Fraud Operations Manager) | `30,682.65` (`34` frauds in `9,109` tx; `268` checks/fraud) | `6,136.53` (`10.5%`) / `12,273.06` (`20.9%`) / `18,409.59` (`31.4%`) of total fraud value, **estimate** | `4–21` days | `7–42` days (`10`d Base) |
-| **R2** | Step-up authentication for `100 to 500` band instead of blocking (Card Product Manager + Head of Risk) | `21,052.28` (`91` frauds in `47,290` tx; incremental to R1) | `4,210.46` (`7.2%`) / `8,420.91` (`14.4%`) / `12,631.37` (`21.6%`) of total fraud value, **estimate** | `4–8` days | `7–16` days (`7`d Base) |
+| **R1** | Risk-ranked priority queue for `500+` transactions (Fraud Operations Manager) | `30,682.65` (`34` frauds in `9,109` transactions; `268` checks/fraud) | `6,136.53` (`10.5%`) / `12,273.06` (`20.9%`) / `18,409.59` (`31.4%`) of total fraud value, **estimate** | `4–21` days | `7–42` days (`10`d Base) |
+| **R2** | Step-up authentication for `100 to 500` band instead of blocking (Card Product Manager + Head of Risk) | `21,052.28` (`91` frauds in `47,290` transactions; incremental to R1) | `4,210.46` (`7.2%`) / `8,420.91` (`14.4%`) / `12,631.37` (`21.6%`) of total fraud value, **estimate** | `4–8` days | `7–16` days (`7`d Base) |
 | **R3** | Automated velocity & exact-amount rules for `0 to 10` band + `99.99` pattern (Fraud Operations Manager) | `238` fraud cases (`449.31` value in `0–10`) + `27` frauds at `99.99` (`2,699.73`) | `47.6` / `95.2` / `142.8` fraud cases stopped in `0–10` (`89.86` / `179.72` / `269.59` value), **estimate** | `4` days | `7` days (1-week cycle) |
-| **R4** | Tighter step-up checks in low-traffic windows once timestamps exist (Risk Analytics Team) | `99` frauds in `11,987` tx (`0.826%` vs `0.138%` in other 40 hrs) | `20.6` / `41.3` / `61.9` cases (`1,448.36` / `2,896.71` / `4,345.07` value, **estimate**) | `4–7` days | `7–13` days (`7`d Base) |
+| **R4** | Tighter step-up checks in low-traffic windows once timestamps exist (Risk Analytics Team) | `99` frauds in `11,987` transactions (`0.826%` vs `0.138%` in other 40 hrs) | `20.6` / `41.3` / `61.9` cases (`1,448.36` / `2,896.71` / `4,345.07` value, **estimate**) | `4–7` days | `7–13` days (`7`d Base) |
 | **R5–R7** | Real-attribute anomaly rules (R5), Weekly WBR dashboard (R6), Mandatory metadata capture (R7) (Risk Analytics + Data/IT) | `0%` real timestamp / card ID / merchant coverage in Kaggle extract | Enables root-cause velocity rules & true clock-time controls (non-monetary enabler) | `7` days post-deploy | `14–30` days |
 
 ---
@@ -28,8 +28,8 @@
 | **Problem it solves** | Finding 1 & Q6 threshold table: the `500+` band holds `52.4%` of total fraud value (`30,682.65`) across `34` frauds in `9,109` transactions (`0.373%` fraud rate, `267.9` checks per fraud found). |
 | **Lever** | Prioritise high-value alerts by risk score and route lower-risk `500+` transactions to automated step-up instead of blanket manual review. |
 | **Projected impact (Low / Base / High)** | **Low (20% catch):** `6,136.53` fraud value protected (`10.5%` of total fraud value; `6.8` cases), **estimate**.<br>**Base (40% catch):** `12,273.06` (`20.9%`; `13.6` cases), **estimate**.<br>**High (60% catch):** `18,409.59` (`31.4%`; `20.4` cases), **estimate**. Plus up to `~8,000+` manual reviews avoided vs blanket review of all `9,109` transactions (depending on scoring cutoff). |
-| **How the estimate is calculated** | `500+ baseline fraud value (30,682.65) x assumed share stopped (20% / 40% / 60%)`. Pilot duration via two-proportion sample size (`80%` power, `95%` confidence, 50/50 split) divided by daily `500+` volume (`4,554.5 tx/day`), floored at `7` days. |
-| **Assumptions** | - `500+` transactions = `9,109` (`3.21%` of traffic), `34` frauds, `30,682.65` value *(from the data)*.<br>- Daily transaction volume = `141,863 tx/day` *(assumption: dataset volume divided by its 2-day span; replace with the real daily volume in `Excel/Fraud_Risk_Workbook.xlsx`)*.<br>- Stop rates `20% / 40% / 60%` *(assumption, to be validated by pilot)*. |
+| **How the estimate is calculated** | `500+ baseline fraud value (30,682.65) x assumed share stopped (20% / 40% / 60%)`. Pilot duration via two-proportion sample size (`80%` power, `95%` confidence, 50/50 split) divided by daily `500+` volume (`4,554.5 transactions/day`), floored at `7` days. |
+| **Assumptions** | - `500+` transactions = `9,109` (`3.21%` of traffic), `34` frauds, `30,682.65` value *(from the data)*.<br>- Daily transaction volume = `141,863 transactions/day` *(assumption: dataset volume divided by its 2-day span; replace with the real daily volume in `Excel/Fraud_Risk_Workbook.xlsx`)*.<br>- Stop rates `20% / 40% / 60%` *(assumption, to be validated by pilot)*. |
 | **Time to first signal** | `4–21` days (`5` days at Base `40%` stop rate) — directional fraud-rate and alert-queue SLA signal at half sample. |
 | **Time to confirm** | `7–42` days (`10` days at Base `40%` stop rate; minimum `7` days to cover a full weekday/weekend cycle). |
 | **Input metric (leading)** | Share of `500+` high-risk alerts reviewed within SLA (`>= 95%` target); manual reviews per fraud found (`<= 150` target vs `267.9` blanket baseline). |
@@ -48,10 +48,10 @@
 | **Lever** | Replace silent approval or blunt blocking in `100 to 500` with triggered step-up verification. |
 | **Projected impact (Low / Base / High)** | **Low (20%):** `4,210.46` (`7.2%` of total fraud value; `18.2` cases), **estimate**.<br>**Base (40%):** `8,420.91` (`14.4%`; `36.4` cases), **estimate**.<br>**High (60%):** `12,631.37` (`21.6%`; `54.6` cases), **estimate**. |
 | **How the estimate is calculated** | `100-500 fraud value (21,052.28) x assumed stop share (20% / 40% / 60%)`. Scoped strictly to `100 < Amount <= 500` so it does not double-count R1 (`> 500`). |
-| **Assumptions** | - `100 to 500` = `47,290` tx, `91` frauds, `21,052.28` value *(from the data)*.<br>- Daily tier volume = `23,645 tx/day` *(from 2-day data; assumption, replace with real bank volume)*.<br>- Step-up catch share `20% / 40% / 60%` and customer completion >= `90%` *(assumptions, to be validated)*. |
+| **Assumptions** | - `100 to 500` = `47,290` transactions, `91` frauds, `21,052.28` value *(from the data)*.<br>- Daily tier volume = `23,645 transactions/day` *(from 2-day data; assumption, replace with real bank volume)*.<br>- Step-up catch share `20% / 40% / 60%` and customer completion >= `90%` *(assumptions, to be validated)*. |
 | **Time to first signal** | `4–8` days (`4` days at Base `40%`). |
 | **Time to confirm** | `7–16` days (`7` days at Base `40%`, floored at one 7-day weekly cycle). |
-| **Input metric (leading)** | Step-up challenge rate (`%` of `100–500` tx challenged) and challenge pass/completion rate (`>= 90%` target). |
+| **Input metric (leading)** | Step-up challenge rate (`%` of `100–500` transactions challenged) and challenge pass/completion rate (`>= 90%` target). |
 | **Output metric (lagging)** | Fraud value rate in `100–500` band and legitimate customer checkout abandonment rate. |
 | **How to validate** | A/B test on `100–500` risk-flagged traffic for `7–14` days. Success: net fraud value protected exceeds lost interchange/drop-off; stop rule: customer drop-off on challenged genuine transactions exceeds `3%`. |
 | **Main risk** | Genuine cardholders abandon purchases if step-up triggers too often; mitigate by monitoring pass rates daily and tightening trigger score. |
@@ -65,10 +65,10 @@
 | **Recommendation** | Fraud Operations Manager replaces manual review in `0 to 10` with automated velocity rules targeting repeated micro-charges (`1.00`, `0.00`) and known exact-amount clusters (`99.99`). |
 | **Problem it solves** | Findings 3 & 4: `0 to 10` generates `50.3%` of fraud cases (`238` of `473`) for only `0.8%` of fraud value (`449.31`). Exactly `1.00` accounts for `105` frauds (`22.2%`), `0.00` for `25` (`5.3%`), and `99.99` for `27` (`5.7%`, `8.18%` fraud rate). |
 | **Lever** | Automated velocity cap (e.g., >= `3` identical small charges on one card/device within 10 minutes) triggering instant step-up or block without analyst touch. |
-| **Projected impact (Low / Base / High)** | **Low (20%):** `47.6` small-band fraud cases stopped (`89.86` direct value), **estimate**.<br>**Base (40%):** `95.2` cases (`179.72`), **estimate**.<br>**High (60%):** `142.8` cases (`269.59`), **estimate**. Operational value is avoiding `783` manual checks per fraud found (see SQL Q6 `Amount > 10` vs all tx) and blocking stolen cards *before* they escalate to `500+` purchases. |
+| **Projected impact (Low / Base / High)** | **Low (20%):** `47.6` small-band fraud cases stopped (`89.86` direct value), **estimate**.<br>**Base (40%):** `95.2` cases (`179.72`), **estimate**.<br>**High (60%):** `142.8` cases (`269.59`), **estimate**. Operational value is avoiding `783` manual checks per fraud found (see SQL Q6 `Amount > 10` vs all transactions) and blocking stolen cards *before* they escalate to `500+` purchases. |
 | **How the estimate is calculated** | `0-10 baseline fraud cases (238) and value (449.31) x assumed velocity stop share (20% / 40% / 60%)`. |
-| **Assumptions** | - `0 to 10` = `99,821` tx, `238` frauds, `449.31` value *(from the data)*.<br>- Repeated small amounts belong to multi-attempt card testing *(pattern in data; assumption, requires card ID to confirm)*.<br>- Catch share `20% / 40% / 60%` *(assumption, to be validated)*. |
-| **Time to first signal** | `4` days (high daily volume of `~49,911` small-band tx/day). |
+| **Assumptions** | - `0 to 10` = `99,821` transactions, `238` frauds, `449.31` value *(from the data)*.<br>- Repeated small amounts belong to multi-attempt card testing *(pattern in data; assumption, requires card ID to confirm)*.<br>- Catch share `20% / 40% / 60%` *(assumption, to be validated)*. |
+| **Time to first signal** | `4` days (high daily volume of `~49,911` small-band transactions/day). |
 | **Time to confirm** | `7` days (minimum 1 full weekly cycle to account for weekend shopping). |
 | **Input metric (leading)** | Share of `<= 1.00` repeat-velocity bursts intercepted automatically (`>= 90%` target) and zero manual analyst queues opened below `10`. |
 | **Output metric (lagging)** | Fraud count in `0 to 10` band and downstream `500+` fraud linked to previously tested cards (once card ID is logged). |
@@ -82,11 +82,11 @@
 | Field | Detail |
 |---|---|
 | **Recommendation** | Risk Analytics Team applies stricter automated step-up thresholds during low-traffic windows once wall-clock timestamps are captured. |
-| **Problem it solves** | Finding 5: the 8 quietest elapsed hours (`4.2%` of traffic, `11,987` tx) hold `20.9%` of fraud (`99` cases) at a `0.826%` fraud rate (`6.0x` the `0.138%` rate in the other 40 hours). |
+| **Problem it solves** | Finding 5: the 8 quietest elapsed hours (`4.2%` of traffic, `11,987` transactions) hold `20.9%` of fraud (`99` cases) at a `0.826%` fraud rate (`6.0x` the `0.138%` rate in the other 40 hours). |
 | **Lever** | Lower risk-score threshold for step-up authentication during off-peak hours. |
 | **Projected impact (Low / Base / High)** | **Low (25% gap closure toward `0.138%`):** `20.6` fraud cases / `1,448.36` value (`2.5%` of total fraud value), **estimate**.<br>**Base (50% gap closure):** `41.3` cases / `2,896.71` (`4.9%`), **estimate**.<br>**High (75% gap closure):** `61.9` cases / `4,345.07` (`7.4%`), **estimate**. |
 | **How the estimate is calculated** | Excess frauds above baseline = `99 - (11,987 x 0.13763%) = 82.5` cases. Multiply by `25% / 50% / 75%` gap closure and average quiet-hour fraud amount (`7,183.75 / 99 = 72.56`? Wait: exact quiet-hour fraud value from `Data/fraud_by_elapsed_hour.csv` for hours `[2,3,4,5,26,27,28,29]` = `6,951.92`, so `6,951.92 / 99 = 70.22` -> `20.6 * 70.22 = 1,448.36`, `41.3 * 70.22 = 2,896.71`, `61.9 * 70.22 = 4,345.07`). |
-| **Assumptions** | - Quietest 8 hours = `11,987` tx, `99` frauds, `6,951.92` value *(from the data)*.<br>- Repeating 24-hour cycle corresponds to actual off-peak hours *(assumption, to be validated with real timestamps)*. |
+| **Assumptions** | - Quietest 8 hours = `11,987` transactions, `99` frauds, `6,951.92` value *(from the data)*.<br>- Repeating 24-hour cycle corresponds to actual off-peak hours *(assumption, to be validated with real timestamps)*. |
 | **Time to first signal** | `4–7` days. |
 | **Time to confirm** | `7–13` days (`7` days Base). |
 | **Input metric (leading)** | Share of off-peak alerts handled via automated step-up (`>= 95%` target). |

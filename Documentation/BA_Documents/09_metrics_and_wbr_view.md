@@ -15,7 +15,7 @@
 | **Reviews per Fraud Found (500+ Queue)** | Input | `Transactions Reviewed (>500) / Fraud Cases Caught (>500)` | SQL Q6 / Case system | Fraud Operations Manager | Weekly (WBR) |
 | **Step-Up Challenge Completion Rate (>100)** | Input | `Completed Step-Up Challenges / Triggered Challenges * 100` | Auth gateway logs (To-Be) | Card Product Manager | Weekly (WBR) |
 | **Exact-1.00 Velocity Rule Block Coverage %** | Input | `Repeat-velocity bursts blocked / Total repeat micro-bursts * 100` | Rules engine logs (To-Be) | Risk Analytics Team | Weekly (WBR) |
-| **Mandatory Metadata Completeness %** | Input | `Tx with non-null Timestamp, Card ID, Merchant, Channel / Total Tx * 100` | Warehouse ETL audit (To-Be) | Data / IT Team | Weekly (WBR) |
+| **Mandatory Metadata Completeness %** | Input | `Transactions with non-null Timestamp, Card ID, Merchant, Channel / Total Transactions * 100` | Warehouse ETL audit (To-Be) | Data / IT Team | Weekly (WBR) |
 
 ---
 
