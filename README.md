@@ -2,7 +2,7 @@
 
 **Decision this supports:** Where a fraud team should set its manual review line, and how to prove it works in a pilot.
 
-> Learning project on a public Kaggle dataset, not work done for a bank.
+
 
 **Start here:** 2-minute read: sections 1 to 3. 10-minute read: add sections 4 to 8. Deep dive: [`Documentation/BA_Documents/`](Documentation/BA_Documents/).
 
